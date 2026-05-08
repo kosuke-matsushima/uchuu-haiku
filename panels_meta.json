@@ -1,0 +1,79 @@
+[
+  {
+    "year": "2019",
+    "mmdd": "0901",
+    "date": "2019-09-01",
+    "season_jp": "初秋",
+    "ndvi_median": 0.787,
+    "ndvi_p10": 0.62,
+    "ndvi_p90": 0.842,
+    "cloud_pct": 3.3,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2019_0901.png"
+  },
+  {
+    "year": "2020",
+    "mmdd": "0413",
+    "date": "2020-04-13",
+    "season_jp": "春",
+    "ndvi_median": 0.853,
+    "ndvi_p10": 0.715,
+    "ndvi_p90": 0.891,
+    "cloud_pct": 4.3,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2020_0413.png"
+  },
+  {
+    "year": "2021",
+    "mmdd": "0617",
+    "date": "2021-06-17",
+    "season_jp": "夏",
+    "ndvi_median": 0.846,
+    "ndvi_p10": 0.727,
+    "ndvi_p90": 0.882,
+    "cloud_pct": 1.7,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2021_0617.png"
+  },
+  {
+    "year": "2022",
+    "mmdd": "0513",
+    "date": "2022-05-13",
+    "season_jp": "初夏",
+    "ndvi_median": 0.832,
+    "ndvi_p10": 0.632,
+    "ndvi_p90": 0.875,
+    "cloud_pct": 6.6,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2022_0513.png"
+  },
+  {
+    "year": "2023",
+    "mmdd": "0413",
+    "date": "2023-04-13",
+    "season_jp": "春",
+    "ndvi_median": 0.782,
+    "ndvi_p10": 0.639,
+    "ndvi_p90": 0.824,
+    "cloud_pct": 2.9,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2023_0413.png"
+  },
+  {
+    "year": "2024",
+    "mmdd": "0711",
+    "date": "2024-07-11",
+    "season_jp": "盛夏",
+    "ndvi_median": 0.844,
+    "ndvi_p10": 0.71,
+    "ndvi_p90": 0.879,
+    "cloud_pct": 12.1,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2024_0711.png"
+  },
+  {
+    "year": "2025",
+    "mmdd": "0716",
+    "date": "2025-07-16",
+    "season_jp": "盛夏",
+    "ndvi_median": 0.816,
+    "ndvi_p10": 0.663,
+    "ndvi_p90": 0.863,
+    "cloud_pct": 6.8,
+    "panel": "/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku/panels/ndvi_2025_0716.png"
+  }
+]

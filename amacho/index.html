@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>宇宙連句 第二部 — 海士町、不易のこと</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" as="image" href="assets/timelapse/tl_00.webp" fetchpriority="high">
+<style>
+  :root {
+    --bg: #f5f3ec;
+    --bg-deep: #fbf9f3;
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --ink-faint: #999;
+    --accent: #2d6a3a;
+    --line: #c9c2b3;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    line-height: 1.85;
+    overflow-x: hidden;
+  }
+
+  /* 粒子フィールド：全体背景 */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 1.5px;
+    height: 1.5px;
+    background: var(--ink-soft);
+    border-radius: 50%;
+    opacity: 0.18;
+    animation: drift 24s linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0); opacity: 0; }
+    10%  { opacity: 0.22; }
+    90%  { opacity: 0.22; }
+    to   { transform: translate(40px, -60px); opacity: 0; }
+  }
+
+  /* プロローグ：タイムラプス */
+  .prologue {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;  /* iOS Safari の URL バー込み挙動を回避 */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+  /* タイムラプス：A/B 2レイヤでクロスフェード（GPU 安価） */
+  .prologue-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .tl-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+    will-change: opacity;
+  }
+  .tl-layer.show { opacity: 0.85; }
+  .prologue-overlay {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 64px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .prologue-caption {
+    position: relative;
+    padding: 32px 56px 28px;
+    background: rgba(251, 249, 243, 0.92);
+    border: 1px solid var(--line);
+    box-shadow: 0 0 40px rgba(251, 249, 243, 0.6);
+  }
+  .prologue-date {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    color: var(--ink-soft);
+    padding: 6px 14px;
+    background: rgba(251,249,243,0.85);
+    border: 1px solid var(--line);
+  }
+  .cap-eyebrow {
+    color: var(--ink-soft);
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    margin-bottom: 24px;
+  }
+  .cap-title {
+    font-size: 38px;
+    letter-spacing: 0.3em;
+    margin-bottom: 12px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .cap-sub {
+    color: var(--ink-soft);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+  }
+  .prologue-legend {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--ink-faint);
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    opacity: 0;
+    transition: opacity 1.6s ease-out 2.0s;
+    background: rgba(251,249,243,0.7);
+    padding: 6px 12px;
+  }
+  .prologue.show-meta .prologue-legend { opacity: 0.7; }
+  .prologue .scroll {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--ink-faint);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    animation: pulse 2.4s ease-in-out infinite;
+    z-index: 3;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+    50%      { opacity: 0.7; transform: translateX(-50%) translateY(4px); }
+  }
+
+  /* 各シーン */
+  .scene {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;  /* iOS URL バー対策 */
+    padding: 96px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  /* SAR 背景画像（衛星から見た海士町）— 周縁にだけ見せる */
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--bg-img);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 2.4s ease-out 0.4s;
+    z-index: 0;
+    /* 中央（文字エリア＝縦長）を抜き、周縁にのみ画像を表示。
+       スマホでは文字エリアが縦に長いので楕円も縦長に。 */
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at center, transparent 0%, transparent 35%, rgba(0,0,0,0.4) 65%, rgba(0,0,0,1) 100%);
+            mask-image: radial-gradient(ellipse 60% 70% at center, transparent 0%, transparent 35%, rgba(0,0,0,0.4) 65%, rgba(0,0,0,1) 100%);
+  }
+  .scene.in-view::before {
+    opacity: 0.7;
+  }
+  /* 文字エリアの紙色オーバーレイ（さらに保険） */
+  .scene-inner::before {
+    content: "";
+    position: absolute;
+    inset: -32px -48px;
+    background: radial-gradient(ellipse at center,
+      var(--bg-deep) 0%,
+      var(--bg-deep) 40%,
+      rgba(251,249,243,0.85) 65%,
+      transparent 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* 衛星クレジット */
+  .scene-credit {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    color: var(--ink-faint);
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    opacity: 0;
+    transition: opacity 1.6s ease-out 4.5s;
+  }
+  .scene.in-view .scene-credit { opacity: 0.6; }
+  .scene-inner {
+    width: 100%;
+    max-width: 640px;
+    position: relative;
+    z-index: 2;
+  }
+  .scene-num {
+    color: var(--ink-faint);
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    margin-bottom: 48px;
+  }
+  .scene-num .label {
+    color: var(--accent);
+    margin-left: 16px;
+  }
+
+  /* 俳句ブロック */
+  .haiku {
+    font-size: 28px;
+    line-height: 2.1;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+    margin: 0 0 56px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 1.6s ease-out, transform 1.6s ease-out;
+  }
+  .haiku br { line-height: 0; }
+
+  /* エッセイブロック */
+  .essay {
+    font-size: 15px;
+    line-height: 2.2;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 1.6s ease-out 1.5s, transform 1.6s ease-out 1.5s;
+    margin-bottom: 72px;
+    font-weight: 300;
+  }
+  .essay p {
+    margin: 0 0 1.2em;
+  }
+  .essay p:last-child { margin-bottom: 0; }
+
+  /* 数字ブロック */
+  .number {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 1.6s ease-out 3.5s, transform 1.6s ease-out 3.5s;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .number .lab {
+    color: var(--ink-faint);
+    margin-right: 16px;
+    font-size: 10px;
+  }
+
+  /* 表示トリガー */
+  .scene.in-view .haiku,
+  .scene.in-view .essay,
+  .scene.in-view .number {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* シーン4：粒子が止まる */
+  body.frozen .particle {
+    animation-play-state: paused;
+  }
+
+  /* 紙のテクスチャ（控えめなノイズで和紙感） */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(0,0,0,0.012) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(0,0,0,0.012) 0%, transparent 50%);
+  }
+
+  /* フッター（跋） */
+  footer.afterword {
+    position: relative;
+    padding: 128px 24px 96px;
+    text-align: center;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+  }
+  footer.afterword .quote {
+    max-width: 560px;
+    margin: 0 auto 48px;
+    font-size: 15px;
+    line-height: 2.3;
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+  }
+  footer.afterword .meta {
+    color: var(--ink-faint);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    margin-top: 32px;
+  }
+  footer.afterword a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+    letter-spacing: 0.2em;
+    font-size: 12px;
+  }
+  footer.afterword a:hover { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .haiku { font-size: 22px; }
+    .essay { font-size: 14px; padding: 0 4px; }
+    .scene { padding: 72px 20px; }
+    .scene-inner { max-width: 520px; }
+    .cap-title { font-size: 26px; }
+    .prologue-caption { padding: 24px 32px 20px; }
+    .prologue-date { font-size: 11px; }
+    .scene-credit { font-size: 8px; bottom: 16px; right: 16px; }
+    .prologue-legend { font-size: 9px; bottom: 56px; }
+    /* スマホは粒子を半分に（CPU/バッテリー配慮） */
+    .particle:nth-child(2n) { display: none; }
+    /* ノッチ・ホームバー回避 */
+    .scroll { bottom: max(24px, env(safe-area-inset-bottom)); }
+    .prologue .scroll { bottom: max(20px, env(safe-area-inset-bottom)); }
+  }
+
+  /* OS の「視差効果を減らす」設定を尊重 */
+  @media (prefers-reduced-motion: reduce) {
+    .particle, .scroll { animation: none; }
+    .tl-layer { transition: none; }
+    .haiku, .essay, .number, .scene-credit,
+    .prologue-caption, .prologue-legend {
+      transition-duration: 0.3s !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- プロローグ：何が起きているのか、を画像で先に見せる -->
+<section class="prologue">
+  <div class="prologue-frame">
+    <img class="tl-layer" id="tl-a" alt="" decoding="async">
+    <img class="tl-layer" id="tl-b" alt="" decoding="async">
+  </div>
+  <div class="prologue-overlay">
+    <div class="prologue-caption">
+      <div class="cap-eyebrow">宇宙連句 第二部</div>
+      <div class="cap-title">不易</div>
+      <div class="cap-sub">海士町、動かざる島のこと</div>
+    </div>
+    <div class="prologue-date" id="tl-date">2025-06-09</div>
+    <div class="prologue-legend" id="tl-legend">
+      Sentinel-1 InSAR · 累積変位 · 表示範囲 ±5 mm
+    </div>
+  </div>
+  <div class="scroll">SCROLL</div>
+</section>
+
+<!-- シーン 1 -->
+<section class="scene" data-scene="1" data-bg="assets/bg_scene1.webp">
+  <div class="scene-inner">
+    <div class="scene-num">01<span class="label">不動</span></div>
+    <div class="haiku">島眠る<br>三たび春来て<br>動かざり</div>
+    <div class="essay">
+      <p>海士町は、動かなかった。</p>
+      <p>Sentinel-1 が三年、衛星から見つめても、地表は中央値で 0.00 mm/yr。火山は六百万年前に眠り、プレート境界からも遠い。</p>
+      <p>動かないことを「測ったから言える」——これは観測の到達点でもある。</p>
+    </div>
+    <div class="number"><span class="lab">median</span>0.00 mm/yr</div>
+  </div>
+  <div class="scene-credit">SENTINEL-1 InSAR · U velocity · 2024–2026</div>
+</section>
+
+<!-- シーン 2 -->
+<section class="scene" data-scene="2" data-bg="assets/bg_scene2.webp">
+  <div class="scene-inner">
+    <div class="scene-num">02<span class="label">しかし</span></div>
+    <div class="haiku">地は廻る<br>眠れる島も<br>風に乗り</div>
+    <div class="essay">
+      <p>だが、地球は今も廻っている。</p>
+      <p>北緯三十六度、海士の足元は毎秒およそ三百七十五メートルで東へ運ばれている。</p>
+      <p>眠っているように見えて、私たちは投げられ続けている。</p>
+    </div>
+    <div class="number"><span class="lab">rotation</span>1351 km/h · 36°N</div>
+  </div>
+  <div class="scene-credit">EARTH ROTATION · v = ω r cos(φ)</div>
+</section>
+
+<!-- シーン 3 -->
+<section class="scene" data-scene="3" data-bg="assets/bg_scene3.webp">
+  <div class="scene-inner">
+    <div class="scene-num">03<span class="label">漂流</span></div>
+    <div class="haiku">プレートに<br>乗りて流るる<br>流る島</div>
+    <div class="essay">
+      <p>ユーラシアプレートは、年に三センチほど、東南東へ進んでいる。</p>
+      <p>海士はその上に乗っていて、知らないうちに連れ去られている。三年で、およそ八センチ。</p>
+      <p>私たちが「動いていない」と言うとき、その下では大陸が滑っている。</p>
+    </div>
+    <div class="number"><span class="lab">plate</span>2.8 cm/yr · 117.6°</div>
+  </div>
+  <div class="scene-credit">ITRF2014 · EURASIAN PLATE · SAIGO 36°N 133°E</div>
+</section>
+
+<!-- シーン 4 -->
+<section class="scene" data-scene="4" data-bg="assets/bg_scene4.webp">
+  <div class="scene-inner">
+    <div class="scene-num">04<span class="label">問い</span></div>
+    <div class="haiku">動かぬと<br>言いし足元<br>地は走る</div>
+    <div class="essay">
+      <p>動くとは何か。動かないとは何か。</p>
+      <p>観測者の立つ場所から、それは決まる。海士町は動かない、と私は書いた。それは、岩盤を基準にとったからだ。基準が変われば、答えも変わる。</p>
+      <p>σ = 2.49 mm/yr ——これは、どれくらいの揺れまでなら動かないと言ってよいか、の数字である。</p>
+      <p>詩は、ここから始まるのかもしれない。</p>
+    </div>
+    <div class="number"><span class="lab">σ</span>2.49 mm/yr</div>
+  </div>
+  <div class="scene-credit">σ_U = 2.49 mm/yr · BEDROCK REF · MintPy SBAS</div>
+</section>
+
+<footer class="afterword">
+  <div class="quote">
+    衛星はこの二つを同時に見ている。<br>
+    動くものを詠む詩と、動かないものを詠む詩。<br>
+    不易と流行は、観測のうえで初めて出会う。
+  </div>
+  <div>
+    <a href="../emaki.html">← 第一部 流行（Sei Galuh 油やしの七年）</a>
+  </div>
+  <div class="meta">
+    Sentinel-1 InSAR SBAS / 2024-05 — 2026-04 / 中ノ島・隠岐島前カルデラ<br>
+    uchuu-haiku 第二部 ／ Earth Sensing Group ／ 2026
+  </div>
+</footer>
+
+<script>
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SMALL = matchMedia('(max-width: 640px)').matches;
+
+  // 粒子生成
+  (function() {
+    if (REDUCED) return;  // motion 抑制設定なら粒子なし
+    const field = document.getElementById('particles');
+    const N = SMALL ? 30 : 60;
+    for (let i = 0; i < N; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.top = (Math.random() * 100) + '%';
+      p.style.animationDelay = (-Math.random() * 24) + 's';
+      p.style.animationDuration = (18 + Math.random() * 14) + 's';
+      field.appendChild(p);
+    }
+  })();
+
+  // タイムラプス：A/B クロスフェードで GPU 安価に
+  (function() {
+    const a = document.getElementById('tl-a');
+    const b = document.getElementById('tl-b');
+    const dateEl = document.getElementById('tl-date');
+    const prologue = document.querySelector('.prologue');
+    if (!a || !b) return;
+
+    const frames = [
+      { file: 'tl_00.webp', date: '2025-06-09' },
+      { file: 'tl_01.webp', date: '2025-06-21' },
+      { file: 'tl_02.webp', date: '2025-12-18' },
+      { file: 'tl_03.webp', date: '2025-12-30' },
+      { file: 'tl_04.webp', date: '2026-02-16' },
+      { file: 'tl_05.webp', date: '2026-02-28' },
+      { file: 'tl_06.webp', date: '2026-03-12' },
+      { file: 'tl_07.webp', date: '2026-04-17' },
+      { file: 'tl_08.webp', date: '2026-04-29' },
+    ];
+    const url = (f) => 'assets/timelapse/' + f.file;
+
+    // motion 抑制設定なら最終フレーム静止表示で終わり
+    if (REDUCED) {
+      a.src = url(frames[frames.length - 1]);
+      a.classList.add('show');
+      dateEl.textContent = frames[frames.length - 1].date;
+      prologue.classList.add('show-meta');
+      return;
+    }
+
+    // 1枚目を即時表示
+    a.src = url(frames[0]);
+    requestAnimationFrame(() => a.classList.add('show'));
+    dateEl.textContent = frames[0].date;
+
+    // 残りはアイドルでシーケンシャルにプリロード
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
+    idle(() => {
+      frames.slice(1).forEach((f, k) => {
+        setTimeout(() => { const im = new Image(); im.src = url(f); }, k * 80);
+      });
+    });
+
+    let i = 0;
+    let cur = a, nxt = b;
+    function tick() {
+      i = (i + 1) % frames.length;
+      const f = frames[i];
+      nxt.src = url(f);
+      // ロード完了を待って差し替え（キャッシュヒットなら即時）
+      const swap = () => {
+        nxt.classList.add('show');
+        cur.classList.remove('show');
+        [cur, nxt] = [nxt, cur];
+        dateEl.textContent = f.date;
+      };
+      if (nxt.complete && nxt.naturalWidth) swap();
+      else nxt.addEventListener('load', swap, { once: true });
+
+      if (i === 0) {
+        prologue.classList.add('show-meta');
+      }
+    }
+    setInterval(tick, 900);
+  })();
+
+  // シーン到達でフェードイン + 背景画像の遅延読み込み
+  (function() {
+    const scenes = document.querySelectorAll('.scene');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          // 初回到達時に bg を注入（4枚を同時 fetch しない）
+          if (!e.target.dataset.bgLoaded && e.target.dataset.bg) {
+            e.target.style.setProperty('--bg-img', `url('${e.target.dataset.bg}')`);
+            e.target.dataset.bgLoaded = '1';
+          }
+          e.target.classList.add('in-view');
+          if (e.target.dataset.scene === '4') {
+            setTimeout(() => document.body.classList.add('frozen'), 4500);
+          } else {
+            document.body.classList.remove('frozen');
+          }
+        }
+      });
+    }, { threshold: 0.3, rootMargin: '20% 0px' });
+    scenes.forEach(s => io.observe(s));
+  })();
+</script>
+</body>
+</html>
