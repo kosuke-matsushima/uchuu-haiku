@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" role="img" aria-label="ユーラシアプレートの東南東への年間移動の概念図">
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2d6a3a"/>
+    </marker>
+  </defs>
+  <!-- 方角コンパス -->
+  <g opacity="0.55">
+    <circle cx="60" cy="70" r="26" fill="none" stroke="#999999" stroke-width="0.5"/>
+    <line x1="60" y1="44" x2="60" y2="96" stroke="#999999" stroke-width="0.4"/>
+    <line x1="34" y1="70" x2="86" y2="70" stroke="#999999" stroke-width="0.4"/>
+    <text x="60" y="40" text-anchor="middle" font-family="'Hiragino Mincho ProN',serif" font-size="9" fill="#999999">北</text>
+    <text x="60" y="106" text-anchor="middle" font-family="'Hiragino Mincho ProN',serif" font-size="9" fill="#999999">南</text>
+    <text x="28" y="74" text-anchor="middle" font-family="'Hiragino Mincho ProN',serif" font-size="9" fill="#999999">西</text>
+    <text x="92" y="74" text-anchor="middle" font-family="'Hiragino Mincho ProN',serif" font-size="9" fill="#999999">東</text>
+  </g>
+  <!-- 始点（島の影）-->
+  <circle cx="135" cy="58" r="3.5" fill="#1a1a1a"/>
+  <text x="135" y="48" text-anchor="middle" font-family="'Hiragino Mincho ProN',serif" font-size="9" fill="#999999">海士</text>
+  <!-- ESE 矢印（東から南へ約22°）-->
+  <line x1="142" y1="61" x2="320" y2="103" stroke="#2d6a3a" stroke-width="1.5" marker-end="url(#arr3)" stroke-linecap="round"/>
+  <!-- 数値ラベル -->
+  <text x="232" y="76" text-anchor="middle" font-family="'Hiragino Mincho ProN','Yu Mincho',serif" font-size="13" fill="#2d6a3a">2.8 cm／年</text>
+  <text x="232" y="124" text-anchor="middle" font-family="'Hiragino Mincho ProN','Yu Mincho',serif" font-size="9" fill="#999999" letter-spacing="3">東南東・プレート運動</text>
+</svg>

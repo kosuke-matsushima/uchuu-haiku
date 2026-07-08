@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>宇宙連句 第二部 — 海士町、不易のこと</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preload" as="image" href="assets/timelapse/tl_00.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/photos/dozen_panorama.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/timelapse/tl_00.webp">
 <style>
   :root {
     --bg: #f5f3ec;
@@ -62,11 +63,80 @@
     z-index: 1;
     overflow: hidden;
   }
-  /* タイムラプス：A/B 2レイヤでクロスフェード（GPU 安価） */
-  .prologue-frame {
+  /* ヒーロー写真（中ノ島を望む同前カルデラのパノラマ）。Ken Burns でゆっくりドリフト。 */
+  .prologue-photo {
     position: absolute;
     inset: 0;
     z-index: 0;
+    background-image: url('assets/photos/dozen_panorama.webp');
+    background-size: cover;
+    background-position: center 40%;
+    background-repeat: no-repeat;
+    transform-origin: center;
+    animation: kenburns 36s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes kenburns {
+    0%   { transform: scale(1.04) translate3d(-1.2%, 0, 0); }
+    100% { transform: scale(1.10) translate3d( 1.2%, -0.8%, 0); }
+  }
+  /* 文字を読みやすくするヴィネット */
+  .prologue-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(20,16,10,0.20) 0%, rgba(20,16,10,0.0) 30%, rgba(20,16,10,0.0) 70%, rgba(20,16,10,0.45) 100%),
+      radial-gradient(ellipse at center, rgba(20,16,10,0.0) 35%, rgba(20,16,10,0.35) 100%);
+  }
+  .prologue-credit {
+    position: absolute;
+    bottom: 14px;
+    left: 18px;
+    z-index: 3;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: rgba(255,253,247,0.7);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    max-width: 60%;
+  }
+  .prologue-credit a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted rgba(255,253,247,0.35);
+  }
+
+  /* 衛星の眼（SAR タイムラプス）— プロローグの直後 */
+  .bridge {
+    position: relative;
+    min-height: 80vh;
+    padding: 96px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+    background: var(--bg-deep);
+  }
+  .bridge-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.45em;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .bridge-eyebrow .accent { color: var(--accent); margin-right: 12px; }
+  .bridge-frame {
+    position: relative;
+    width: min(86vw, 540px);
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 36px rgba(20,18,12,0.10), 0 4px 12px rgba(20,18,12,0.06);
+    overflow: hidden;
   }
   .tl-layer {
     position: absolute;
@@ -74,11 +144,23 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+    background: #fff;
     opacity: 0;
     transition: opacity 0.6s ease-out;
     will-change: opacity;
   }
-  .tl-layer.show { opacity: 0.85; }
+  .tl-layer.show { opacity: 1; }
+  .bridge-meta {
+    margin-top: 22px;
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.4s ease-out 0.3s;
+  }
+  .bridge.show-meta .bridge-meta { opacity: 1; }
   .prologue-overlay {
     position: relative;
     z-index: 2;
@@ -91,18 +173,21 @@
   }
   .prologue-caption {
     position: relative;
-    padding: 32px 56px 28px;
-    background: rgba(251, 249, 243, 0.92);
-    border: 1px solid var(--line);
-    box-shadow: 0 0 40px rgba(251, 249, 243, 0.6);
+    padding: 36px 60px 32px;
+    background: #ffffff;
+    border: 1px solid rgba(180,170,145,0.35);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.9) inset,
+      0 24px 60px rgba(0,0,0,0.28),
+      0 6px 16px rgba(0,0,0,0.18);
   }
   .prologue-date {
     font-family: "JetBrains Mono", "SF Mono", monospace;
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.4em;
     color: var(--ink-soft);
-    padding: 6px 14px;
-    background: rgba(251,249,243,0.85);
+    padding: 5px 12px;
+    background: var(--bg-deep);
     border: 1px solid var(--line);
   }
   .cap-eyebrow {
@@ -124,20 +209,11 @@
     letter-spacing: 0.2em;
   }
   .prologue-legend {
-    position: absolute;
-    bottom: 64px;
-    left: 50%;
-    transform: translateX(-50%);
     color: var(--ink-faint);
     font-family: "JetBrains Mono", "SF Mono", monospace;
     font-size: 10px;
     letter-spacing: 0.25em;
-    opacity: 0;
-    transition: opacity 1.6s ease-out 2.0s;
-    background: rgba(251,249,243,0.7);
-    padding: 6px 12px;
   }
-  .prologue.show-meta .prologue-legend { opacity: 0.7; }
   .prologue .scroll {
     position: absolute;
     bottom: 24px;
@@ -188,18 +264,15 @@
   .scene.in-view::before {
     opacity: 0.7;
   }
-  /* 文字エリアの紙色オーバーレイ（さらに保険） */
-  .scene-inner::before {
-    content: "";
-    position: absolute;
-    inset: -32px -48px;
-    background: radial-gradient(ellipse at center,
-      var(--bg-deep) 0%,
-      var(--bg-deep) 40%,
-      rgba(251,249,243,0.85) 65%,
-      transparent 100%);
-    z-index: -1;
-    pointer-events: none;
+  /* 文字エリアを「お手紙」として独立させる（紙のカード） */
+  .scene-inner {
+    background: #ffffff;
+    border: 1px solid rgba(180, 170, 145, 0.35);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.9) inset,
+      0 30px 70px rgba(20, 18, 12, 0.22),
+      0 6px 18px rgba(20, 18, 12, 0.12);
+    padding: 80px 72px 72px;
   }
   /* 衛星クレジット */
   .scene-credit {
@@ -211,7 +284,7 @@
     font-size: 9px;
     letter-spacing: 0.25em;
     opacity: 0;
-    transition: opacity 1.6s ease-out 4.5s;
+    transition: opacity 1.0s ease-out 2.4s;
   }
   .scene.in-view .scene-credit { opacity: 0.6; }
   .scene-inner {
@@ -232,18 +305,33 @@
     margin-left: 16px;
   }
 
-  /* 俳句ブロック */
+  /* 俳句ブロック：一字ずつ滲み出す（墨入り） */
   .haiku {
     font-size: 28px;
     line-height: 2.1;
     letter-spacing: 0.15em;
     color: var(--ink);
     margin: 0 0 56px;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 1.6s ease-out, transform 1.6s ease-out;
+    /* 共通 SVG 墨フィルタを句全体に適用：縁が微かに滲む。 */
+    filter: url(#ink-bleed);
   }
   .haiku br { line-height: 0; }
+  .haiku .ch {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(0.25em);
+    transition:
+      opacity 1.0s ease-out,
+      filter 1.2s ease-out,
+      transform 1.0s ease-out;
+    transition-delay: calc(var(--i, 0) * 0.10s);
+  }
+  .scene.in-view .haiku .ch {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
 
   /* エッセイブロック */
   .essay {
@@ -253,8 +341,8 @@
     color: var(--ink);
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 1.6s ease-out 1.5s, transform 1.6s ease-out 1.5s;
-    margin-bottom: 72px;
+    transition: opacity 1.0s ease-out 0.9s, transform 1.0s ease-out 0.9s;
+    margin-bottom: 64px;
     font-weight: 300;
   }
   .essay p {
@@ -262,28 +350,59 @@
   }
   .essay p:last-child { margin-bottom: 0; }
 
-  /* 数字ブロック */
+  /* Fact ブロック：解析の出典＋数字を一行で */
   .number {
-    font-family: "JetBrains Mono", "SF Mono", monospace;
     font-size: 13px;
-    letter-spacing: 0.35em;
-    color: var(--accent);
+    line-height: 1.9;
+    letter-spacing: 0.05em;
+    color: var(--ink);
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 1.6s ease-out 3.5s, transform 1.6s ease-out 3.5s;
+    transition: opacity 1.0s ease-out 1.7s, transform 1.0s ease-out 1.7s;
     padding-top: 24px;
     border-top: 1px solid var(--line);
   }
   .number .lab {
-    color: var(--ink-faint);
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    color: var(--accent);
     margin-right: 16px;
     font-size: 10px;
+    letter-spacing: 0.3em;
+  }
+  .number .key {
+    color: var(--accent);
+    font-weight: 500;
   }
 
-  /* 表示トリガー */
-  .scene.in-view .haiku,
+  /* Fact 直下の解析図 */
+  .fact-fig {
+    margin: 20px 0 0;
+    padding: 0;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 1.0s ease-out 2.1s, transform 1.0s ease-out 2.1s;
+  }
+  .fact-fig img,
+  .fact-fig svg {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .fact-fig figcaption {
+    margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--ink-faint);
+    text-align: center;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+  }
+
+  /* 表示トリガー（.haiku は文字単位のアニメーションが担当するので除外） */
   .scene.in-view .essay,
-  .scene.in-view .number {
+  .scene.in-view .number,
+  .scene.in-view .fact-fig {
     opacity: 1;
     transform: translateY(0);
   }
@@ -340,13 +459,16 @@
   @media (max-width: 640px) {
     .haiku { font-size: 22px; }
     .essay { font-size: 14px; padding: 0 4px; }
-    .scene { padding: 72px 20px; }
-    .scene-inner { max-width: 520px; }
+    .scene { padding: 64px 16px; }
+    .scene-inner { max-width: 520px; padding: 56px 28px 48px; }
     .cap-title { font-size: 26px; }
     .prologue-caption { padding: 24px 32px 20px; }
     .prologue-date { font-size: 11px; }
     .scene-credit { font-size: 8px; bottom: 16px; right: 16px; }
-    .prologue-legend { font-size: 9px; bottom: 56px; }
+    .prologue-legend { font-size: 9px; }
+    .prologue-credit { font-size: 8px; bottom: 10px; left: 12px; }
+    .bridge { padding: 72px 16px 64px; min-height: 70vh; }
+    .bridge-frame { width: min(92vw, 480px); }
     /* スマホは粒子を半分に（CPU/バッテリー配慮） */
     .particle:nth-child(2n) { display: none; }
     /* ノッチ・ホームバー回避 */
@@ -358,36 +480,63 @@
   @media (prefers-reduced-motion: reduce) {
     .particle, .scroll { animation: none; }
     .tl-layer { transition: none; }
-    .haiku, .essay, .number, .scene-credit,
+    .haiku, .essay, .number, .fact-fig, .scene-credit,
     .prologue-caption, .prologue-legend {
       transition-duration: 0.3s !important;
       transition-delay: 0s !important;
+    }
+    /* 一字滲みも縮約：墨フィルタを外して即時表示に近づける */
+    .haiku { filter: none; }
+    .haiku .ch {
+      transition-duration: 0.3s !important;
+      transition-delay: 0s !important;
+      filter: none;
     }
   }
 </style>
 </head>
 <body>
 
+<!-- 共通 SVG 墨フィルタ：feTurbulence + feDisplacementMap で縁が微かに滲む。 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink-bleed" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2"/>
+    </filter>
+  </defs>
+</svg>
+
 <div class="particles" id="particles"></div>
 
 <!-- プロローグ：何が起きているのか、を画像で先に見せる -->
 <section class="prologue">
-  <div class="prologue-frame">
-    <img class="tl-layer" id="tl-a" alt="" decoding="async">
-    <img class="tl-layer" id="tl-b" alt="" decoding="async">
-  </div>
+  <div class="prologue-photo" aria-hidden="true"></div>
+  <div class="prologue-vignette" aria-hidden="true"></div>
   <div class="prologue-overlay">
     <div class="prologue-caption">
       <div class="cap-eyebrow">宇宙連句 第二部</div>
       <div class="cap-title">不易</div>
       <div class="cap-sub">海士町、動かざる島のこと</div>
     </div>
-    <div class="prologue-date" id="tl-date">2025-06-09</div>
-    <div class="prologue-legend" id="tl-legend">
-      Sentinel-1 InSAR · 累積変位 · 表示範囲 ±5 mm
-    </div>
+  </div>
+  <div class="prologue-credit">
+    PHOTO · YUVALR / WIKIMEDIA COMMONS · CC BY-SA 4.0 · DOZEN CALDERA, OKI
   </div>
   <div class="scroll">SCROLL</div>
+</section>
+
+<!-- 衛星の眼：景色を見たあとに、衛星の視点へ -->
+<section class="bridge">
+  <div class="bridge-eyebrow"><span class="accent">·</span>そして、衛星の眼から<span class="accent">·</span></div>
+  <div class="bridge-frame">
+    <img class="tl-layer" id="tl-a" alt="" decoding="async">
+    <img class="tl-layer" id="tl-b" alt="" decoding="async">
+  </div>
+  <div class="bridge-meta">
+    <div class="prologue-date" id="tl-date">2025-06-09</div>
+    <div class="prologue-legend" id="tl-legend">SENTINEL-1 InSAR · 累積変位 · 表示範囲 ±5 mm</div>
+  </div>
 </section>
 
 <!-- シーン 1 -->
@@ -400,7 +549,11 @@
       <p>Sentinel-1 が三年、衛星から見つめても、地表は中央値で 0.00 mm/yr。火山は六百万年前に眠り、プレート境界からも遠い。</p>
       <p>動かないことを「測ったから言える」——これは観測の到達点でもある。</p>
     </div>
-    <div class="number"><span class="lab">median</span>0.00 mm/yr</div>
+    <div class="number"><span class="lab">Fact</span>人工衛星 Sentinel-1 の SAR 解析</div>
+    <figure class="fact-fig">
+      <img src="assets/figs/fig_scene1_velocity.svg" alt="海士町・中ノ島の鉛直速度マップ。±5 mm/年の発散カラー。" loading="lazy">
+      <figcaption>VERTICAL VELOCITY · NAKANOSHIMA · ±5 mm/yr</figcaption>
+    </figure>
   </div>
   <div class="scene-credit">SENTINEL-1 InSAR · U velocity · 2024–2026</div>
 </section>
@@ -415,7 +568,11 @@
       <p>北緯三十六度、海士の足元は毎秒およそ三百七十五メートルで東へ運ばれている。</p>
       <p>眠っているように見えて、私たちは投げられ続けている。</p>
     </div>
-    <div class="number"><span class="lab">rotation</span>1351 km/h · 36°N</div>
+    <div class="number"><span class="lab">Fact</span>地球の自転の計算：北緯 36° で東へ運ばれる速さ　<span class="key">時速 1351 km</span></div>
+    <figure class="fact-fig">
+      <img src="assets/figs/fig_scene2_rotation.svg" alt="北緯36度における地球自転の接線速度の概念図。" loading="lazy">
+      <figcaption>v = ω·R·cos(36°) ≈ 375 m/s</figcaption>
+    </figure>
   </div>
   <div class="scene-credit">EARTH ROTATION · v = ω r cos(φ)</div>
 </section>
@@ -430,7 +587,11 @@
       <p>海士はその上に乗っていて、知らないうちに連れ去られている。三年で、およそ八センチ。</p>
       <p>私たちが「動いていない」と言うとき、その下では大陸が滑っている。</p>
     </div>
-    <div class="number"><span class="lab">plate</span>2.8 cm/yr · 117.6°</div>
+    <div class="number"><span class="lab">Fact</span>世界のプレート運動モデル：東南東への年間移動距離　<span class="key">2.8 cm</span></div>
+    <figure class="fact-fig">
+      <img src="assets/figs/fig_scene3_plate.svg" alt="ユーラシアプレートの東南東への年間2.8 cm移動の概念図。" loading="lazy">
+      <figcaption>EURASIAN PLATE · ESE · 2.8 cm/yr</figcaption>
+    </figure>
   </div>
   <div class="scene-credit">ITRF2014 · EURASIAN PLATE · SAIGO 36°N 133°E</div>
 </section>
@@ -443,12 +604,16 @@
     <div class="essay">
       <p>動くとは何か。動かないとは何か。</p>
       <p>観測者の立つ場所から、それは決まる。海士町は動かない、と私は書いた。それは、岩盤を基準にとったからだ。基準が変われば、答えも変わる。</p>
-      <p>σ = 2.49 mm/yr ——これは、どれくらいの揺れまでなら動かないと言ってよいか、の数字である。</p>
+      <p>σ = 1.30 mm/yr ——これは、どれくらいの揺れまでなら動かないと言ってよいか、の数字である。</p>
       <p>詩は、ここから始まるのかもしれない。</p>
     </div>
-    <div class="number"><span class="lab">σ</span>2.49 mm/yr</div>
+    <div class="number"><span class="lab">Fact</span>同じ SAR 解析：「動かない」と言える揺らぎの幅　<span class="key">±1.30 mm／年</span></div>
+    <figure class="fact-fig">
+      <img src="assets/figs/fig_scene4_histogram.svg" alt="鉛直速度のヒストグラム。中央値0、±1.30 mm/年に揺らぎの帯。" loading="lazy">
+      <figcaption>VELOCITY HISTOGRAM · ±σ = 1.30 mm/yr</figcaption>
+    </figure>
   </div>
-  <div class="scene-credit">σ_U = 2.49 mm/yr · BEDROCK REF · MintPy SBAS</div>
+  <div class="scene-credit">σ_U = 1.30 mm/yr · BEDROCK REF · MintPy SBAS</div>
 </section>
 
 <footer class="afterword">
@@ -464,11 +629,40 @@
     Sentinel-1 InSAR SBAS / 2024-05 — 2026-04 / 中ノ島・隠岐島前カルデラ<br>
     uchuu-haiku 第二部 ／ Earth Sensing Group ／ 2026
   </div>
+  <div class="meta" style="margin-top:16px; opacity:0.7;">
+    Photo: Yuvalr — “Dozen Caldera seen from Mt. Akahage, Chiburijima” / Wikimedia Commons / CC BY-SA 4.0
+  </div>
 </footer>
 
 <script>
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SMALL = matchMedia('(max-width: 640px)').matches;
+
+  // .haiku 内のテキストを一字ずつ <span class="ch"> でラップし、--i でカスケード遅延。
+  // <br> など要素ノードはそのまま残す。
+  (function splitHaikuChars() {
+    document.querySelectorAll('.haiku').forEach((el) => {
+      const children = Array.from(el.childNodes);
+      let idx = 0;
+      children.forEach((node) => {
+        if (node.nodeType !== Node.TEXT_NODE) return;
+        const frag = document.createDocumentFragment();
+        for (const ch of node.textContent) {
+          // 空白系（半角・全角・改行）はそのままテキストノードで残す
+          if (ch === ' ' || ch === '\u3000' || ch === '\n' || ch === '\t') {
+            frag.appendChild(document.createTextNode(ch));
+          } else {
+            const span = document.createElement('span');
+            span.className = 'ch';
+            span.style.setProperty('--i', String(idx++));
+            span.textContent = ch;
+            frag.appendChild(span);
+          }
+        }
+        el.replaceChild(frag, node);
+      });
+    });
+  })();
 
   // 粒子生成
   (function() {
@@ -491,7 +685,7 @@
     const a = document.getElementById('tl-a');
     const b = document.getElementById('tl-b');
     const dateEl = document.getElementById('tl-date');
-    const prologue = document.querySelector('.prologue');
+    const bridge = document.querySelector('.bridge');
     if (!a || !b) return;
 
     const frames = [
@@ -512,13 +706,16 @@
       a.src = url(frames[frames.length - 1]);
       a.classList.add('show');
       dateEl.textContent = frames[frames.length - 1].date;
-      prologue.classList.add('show-meta');
+      bridge.classList.add('show-meta');
       return;
     }
 
-    // 1枚目を即時表示
+    // 1枚目を即時表示。日付などのメタ情報も最初から見えていてよい。
     a.src = url(frames[0]);
-    requestAnimationFrame(() => a.classList.add('show'));
+    requestAnimationFrame(() => {
+      a.classList.add('show');
+      bridge.classList.add('show-meta');
+    });
     dateEl.textContent = frames[0].date;
 
     // 残りはアイドルでシーケンシャルにプリロード
@@ -546,7 +743,7 @@
       else nxt.addEventListener('load', swap, { once: true });
 
       if (i === 0) {
-        prologue.classList.add('show-meta');
+        bridge.classList.add('show-meta');
       }
     }
     setInterval(tick, 900);

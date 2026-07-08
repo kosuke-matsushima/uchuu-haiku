@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170" role="img" aria-label="北緯36度における地球自転の接線速度の概念図">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2d6a3a"/>
+    </marker>
+  </defs>
+  <!-- 地球の輪郭 -->
+  <circle cx="180" cy="85" r="56" fill="none" stroke="#555555" stroke-width="0.8" opacity="0.55"/>
+  <!-- 赤道 -->
+  <ellipse cx="180" cy="85" rx="56" ry="9" fill="none" stroke="#999999" stroke-width="0.6" stroke-dasharray="2,3" opacity="0.7"/>
+  <!-- 北緯36°線 (foreshortened, cy = 85 - 56*sin36° = 52, rx = 56*cos36° = 45.3) -->
+  <ellipse cx="180" cy="52.1" rx="45.3" ry="7" fill="none" stroke="#2d6a3a" stroke-width="1" stroke-dasharray="3,2" opacity="0.8"/>
+  <!-- 自転方向の弧矢印（東向き）-->
+  <path d="M 168 58.5 A 14 7 0 0 0 192 58.5" fill="none" stroke="#2d6a3a" stroke-width="1.5" marker-end="url(#arr2)" stroke-linecap="round"/>
+  <!-- 36°N の点 -->
+  <circle cx="180" cy="52.1" r="2" fill="#1a1a1a"/>
+  <!-- 自転軸（薄く） -->
+  <line x1="180" y1="20" x2="180" y2="150" stroke="#999999" stroke-width="0.5" stroke-dasharray="1,3" opacity="0.5"/>
+  <!-- ラベル -->
+  <text x="180" y="148" text-anchor="middle" font-family="'Hiragino Mincho ProN','Yu Mincho',serif" font-size="12" fill="#555555">時速 1351 km</text>
+  <text x="180" y="164" text-anchor="middle" font-family="'Hiragino Mincho ProN','Yu Mincho',serif" font-size="9" fill="#999999" letter-spacing="3">北緯 36°・自転による東向き運動</text>
+</svg>

@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>海士町 SAR 解析 — 技術解説（エンジニア向け）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0e1116;
+    --bg-soft: #161b22;
+    --bg-code: #0a0d12;
+    --panel: #1b212b;
+    --ink: #e6e9ee;
+    --ink-soft: #aab2bf;
+    --ink-faint: #6b7686;
+    --accent: #58c08a;
+    --accent2: #6fa8dc;
+    --warn: #e0a458;
+    --bad: #d8736b;
+    --line: #2a323d;
+    --kw: #c98bdb;
+    --str: #8fd18f;
+    --com: #6b7686;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.75;
+    font-size: 15.5px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 120px; }
+
+  header.hero {
+    padding: 56px 24px 40px;
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(120% 140% at 80% -10%, rgba(88,192,138,0.10), transparent 60%);
+  }
+  header.hero .wrap { padding-bottom: 0; }
+  .eyebrow { color: var(--accent); letter-spacing: .18em; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  h1 { font-size: 30px; margin: 10px 0 6px; line-height: 1.3; }
+  .sub { color: var(--ink-soft); font-size: 15px; max-width: 70ch; }
+  .meta-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--panel); border: 1px solid var(--line); color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  h2 { font-size: 22px; margin: 56px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 10px; }
+  h3 { font-size: 17px; margin: 32px 0 6px; color: var(--ink); }
+  h4 { font-size: 14px; margin: 22px 0 4px; color: var(--accent2); letter-spacing: .02em; }
+  p { color: var(--ink-soft); }
+  p strong, li strong { color: var(--ink); font-weight: 600; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ul, ol { color: var(--ink-soft); padding-left: 1.3em; }
+  li { margin: 3px 0; }
+  code.inline { background: var(--bg-code); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 13px; color: var(--accent); }
+
+  .tldr {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 28px 0;
+  }
+  .tldr h3 { margin-top: 0; color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-faint); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: "SF Mono", ui-monospace, monospace; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .good { color: var(--accent); }
+  .bad { color: var(--bad); }
+  .warnc { color: var(--warn); }
+
+  pre.code {
+    background: var(--bg-code);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 12.6px;
+    line-height: 1.6;
+    color: #cdd6e2;
+    tab-size: 4;
+  }
+  pre.code code { white-space: pre; }
+  .codecap {
+    font-size: 12px; color: var(--ink-faint);
+    margin: 22px 0 -8px; font-family: "SF Mono", ui-monospace, monospace;
+  }
+  .codecap b { color: var(--accent2); font-weight: 600; }
+
+  .math {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin: 14px 0;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 13.5px;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+  .card h4 { margin-top: 0; }
+
+  .pipeline { margin: 20px 0; }
+  .phase {
+    display: grid; grid-template-columns: 36px 1fr; gap: 14px;
+    padding: 12px 0; border-bottom: 1px dashed var(--line);
+  }
+  .phase:last-child { border-bottom: none; }
+  .phase .num { width: 32px; height: 32px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700; font-size: 14px; }
+  .phase .body b { color: var(--ink); }
+  .phase .body .files { font-family: "SF Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-faint); }
+
+  nav.toc {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 22px; margin: 28px 0; columns: 2; column-gap: 32px;
+  }
+  @media (max-width: 720px) { nav.toc { columns: 1; } }
+  nav.toc a { display: block; color: var(--ink-soft); font-size: 13.5px; padding: 3px 0; break-inside: avoid; }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc .nn { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 8px; }
+
+  .note { font-size: 13px; color: var(--ink-faint); border-left: 2px solid var(--line); padding-left: 14px; margin: 14px 0; }
+  .footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 13px; }
+  figure { margin: 20px 0; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  figure.dark img { background: var(--bg-code); }
+  figcaption { font-size: 12.5px; color: var(--ink-faint); margin-top: 8px; line-height: 1.55; }
+  figcaption b { color: var(--ink-soft); font-weight: 600; }
+  .figgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 20px 0; }
+  .figgrid.g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .figgrid figure { margin: 0; }
+  @media (max-width: 720px) { .figgrid, .figgrid.g3 { grid-template-columns: 1fr; } }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+  @media (max-width: 720px) { .gallery { grid-template-columns: 1fr 1fr; } }
+  .gallery figure { margin: 0; }
+  .gallery img { aspect-ratio: 4/3; object-fit: cover; }
+  .gallery figcaption { margin-top: 6px; font-size: 11.5px; }
+  .gallery figcaption b { display: block; color: var(--accent2); }
+  .barwrap { margin: 4px 0; }
+  .barlabel { font-family: "SF Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .bar { height: 7px; border-radius: 4px; background: var(--panel); overflow: hidden; margin: 3px 0 12px; }
+  .bar > span { display: block; height: 100%; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">earth-sensing · sar-amacho-vis</div>
+    <h1>海士町 SAR 解析 — 技術解説</h1>
+    <p class="sub">Sentinel-1 InSAR 時系列解析（SBAS）と GNSS / プレートモデル統合により、島根県海士町・中ノ島（隠岐島前カルデラ）の <b>mm/yr 級</b> 地盤変動を観測した実験の、エンジニア向け技術記録。データ取得から HyP3 処理、MintPy SBAS、軌道分解、ITRF2014 絶対化、そして「宇宙連句」可視化レイヤまでを、実コード付きで解説する。</p>
+    <div class="meta-row">
+      <span class="chip"><b>衛星</b> Sentinel-1A/1C C-band</span>
+      <span class="chip"><b>期間</b> 2024-05 〜 2026-04</span>
+      <span class="chip"><b>最終精度</b> σ_U = 2.49 mm/yr</span>
+      <span class="chip"><b>結論</b> 中ノ島 median 0.00 mm/yr（不動）</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="tldr">
+  <h3>TL;DR</h3>
+  <ul>
+    <li><b>何をやったか</b> — Sentinel-1 の干渉 SAR（InSAR）を 2 軌道（descending + ascending）分そろえ、MintPy の SBAS 時系列解析で各ピクセルの視線方向（LOS）速度を推定。2 軌道を連立して<b>垂直（U）と東西（EW）成分に分解</b>し、さらに GNSS + プレートモデルで ITRF2014 絶対系に変換した。</li>
+    <li><b>結論</b> — 中ノ島（海士町）は <b>median U = 0.00 mm/yr, EW = 0.00 mm/yr</b>。系統的な隆起・沈下・水平移動は検出限界以下。「測った上で“動いていない”と言える」静寂。例外は知夫里島 SW・赤壁の局所隆起 +15〜25 mm/yr。</li>
+    <li><b>精度</b> — σ を v3 baseline の 9.82 mm/yr から <b>2.49 mm/yr（−75%）</b>まで低減。効いた施策は ①雨季シーン除外 ②asc+desc 連立分解 ③岩盤参照点。逆に ERA5 大気補正は AOI が小さすぎて<b>不採用</b>。</li>
+    <li><b>可視化</b> — この解析成果（<code class="inline">velocity_vert.h5</code> 等）を入力に、<code class="inline">uchuu-haiku/</code> 側の Python スクリプトが俳句サイト用の図・背景・タイムラプスを生成する。</li>
+  </ul>
+</div>
+
+<nav class="toc">
+  <a href="#s1"><span class="nn">1</span>プロジェクト概要と狙い</a>
+  <a href="#s2"><span class="nn">2</span>観測データ仕様</a>
+  <a href="#s3"><span class="nn">3</span>パイプライン全体像（8 フェーズ）</a>
+  <a href="#s4"><span class="nn">4</span>Phase 1–2: 取得と HyP3 InSAR</a>
+  <a href="#s5"><span class="nn">5</span>Phase 3: MintPy SBAS 時系列解析</a>
+  <a href="#s6"><span class="nn">6</span>Phase 4: 参照点の選定と修正</a>
+  <a href="#s7"><span class="nn">7</span>Phase 5: U/EW 軌道分解の数学</a>
+  <a href="#s8"><span class="nn">8</span>Phase 6: Robust 統計・ホットスポット</a>
+  <a href="#s9"><span class="nn">9</span>Phase 7: ITRF2014 絶対化（GNSS）</a>
+  <a href="#s10"><span class="nn">10</span>精度向上の履歴（σ 9.82 → 2.49）</a>
+  <a href="#s11"><span class="nn">11</span>効いたテクニックと効かなかったもの</a>
+  <a href="#s12"><span class="nn">12</span>判明事実と解釈</a>
+  <a href="#s13"><span class="nn">13</span>可視化レイヤ（uchuu-haiku）全コード</a>
+  <a href="#s14"><span class="nn">14</span>限界・残課題・次の手</a>
+  <a href="#s15"><span class="nn">15</span>成果物インベントリ</a>
+  <a href="#s16"><span class="nn">16</span>周辺で試した SAR プロダクト群</a>
+</nav>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1"><span class="n">01</span>プロジェクト概要と狙い</h2>
+<p>本プロジェクトは「SAR + GNSS 統合手法を、海士町という素材で検証した実験」である。「海士町を救う研究」ではなく、<b>手法の再現性・精度改善過程・限界の文書化</b>を目的とする内的技術記録に位置づけられる。</p>
+<p>地球科学的な問いは単純だ — <b>この島は動いているか？</b> InSAR は地表の視線方向変位を mm 級で測れる。ただし C-band（波長 5.5 cm）は植生に弱く、単一軌道では変位の向きが分からず、SBAS は相対値しか出さない。これら 3 つの制約をどう潰したかが、この記録の中身である。</p>
+<p>成果は二段構えで使われている。技術レポート（<code class="inline">sar-amacho-vis/</code>）が一次資料、そして詩的可視化「宇宙連句・第二部 不易」（<code class="inline">uchuu-haiku/amacho/</code>）が成果の表現。後者では「<b>不動が動を浮かび上がらせる</b>」（古池や）というメタファーで、median 0.00 mm/yr という数字を主役に据えている。</p>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2"><span class="n">02</span>観測データ仕様</h2>
+<table>
+  <thead><tr><th>項目</th><th>値</th></tr></thead>
+  <tbody>
+    <tr><td>衛星 / 軌道</td><td>Sentinel-1A descending path 90 ＋ Sentinel-1C ascending path 83</td></tr>
+    <tr><td>バンド / 波長</td><td>C-band, λ = 5.5466 cm (5.405 GHz)</td></tr>
+    <tr><td>モード / 偏波</td><td>Interferometric Wide swath (IW) / VV+VH</td></tr>
+    <tr><td>期間</td><td>2024-05 〜 2026-04（重複期間で分解）</td></tr>
+    <tr><td>AOI</td><td>36.00–36.20°N, 132.95–133.20°E（島前 3 島: 中ノ島・知夫里島・西ノ島）</td></tr>
+    <tr><td>WKT</td><td><code class="inline">POLYGON((133.05 36.05, 133.15 36.05, 133.15 36.13, 133.05 36.13, 133.05 36.05))</code></td></tr>
+    <tr><td>共通グリッド</td><td>80 m, SNWE = (3985640, 4008120, 315320, 338120) m（UTM 53N）</td></tr>
+    <tr><td>ペア数</td><td>descending 42 ペア / ascending 23 ペア</td></tr>
+    <tr><td>処理ツール</td><td>HyP3 (GAMMA) → MintPy SBAS → asc_desc2horz_vert</td></tr>
+  </tbody>
+</table>
+<p class="note">HyP3 ジョブ共通パラメータ: <code class="inline">looks = 20×4</code>, <code class="inline">include_wrapped_phase = True</code>, <code class="inline">include_look_vectors / inc_map / dem = True</code>, <code class="inline">include_displacement_maps = False</code>。v7 の総コストは 23 ペア × 10 = 230 クレジット。</p>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3"><span class="n">03</span>パイプライン全体像（8 フェーズ）</h2>
+<p>各フェーズは独立したスクリプト群で実装され、中間成果物は HDF5 / GeoTIFF で保存される。</p>
+<div class="pipeline">
+  <div class="phase"><div class="num">1</div><div class="body"><b>データ取得</b> — ASF 検索で SLC を特定<div class="files">search_scenes.py · search_ascending.py</div></div></div>
+  <div class="phase"><div class="num">2</div><div class="body"><b>HyP3 InSAR 処理</b> — GAMMA で干渉図を生成（unwrap phase + coherence）<div class="files">submit_hyp3_v3.py / _v6.py / _v7.py · download_hyp3_*.py</div></div></div>
+  <div class="phase"><div class="num">3</div><div class="body"><b>MintPy SBAS 時系列解析</b> — LOS 速度場を推定（v6' desc, v7 asc）<div class="files">mintpy/ · mintpy_v7/ · smallbaselineApp.cfg</div></div></div>
+  <div class="phase"><div class="num">4</div><div class="body"><b>参照点修正</b> — 岩盤候補を自動抽出し両軌道を再参照<div class="files">pick_reference.py · rereference_and_decomp.py</div></div></div>
+  <div class="phase"><div class="num">5</div><div class="body"><b>軌道分解（U / EW）</b> — asc+desc 連立で LOS 1 成分 → 垂直＋東西 2 成分<div class="files">asc_desc2horz_vert.py（MintPy 付属）</div></div></div>
+  <div class="phase"><div class="num">6</div><div class="body"><b>Robust 統計・ホットスポット検出</b> — 中央値フィルタ + 隣接整合<div class="files">robust_hotspots.py · hotspots_latlon.py</div></div></div>
+  <div class="phase"><div class="num">7</div><div class="body"><b>GNSS 絶対化</b> — ITRF2014 フレームへ tie（韓国 GNSS + PMM）<div class="files">absolutize_with_gnss.py · gnss/plate_velocity_compare.py</div></div></div>
+  <div class="phase"><div class="num">8</div><div class="body"><b>可視化</b> — U/EW マップ、HSV、そして uchuu-haiku 用の図・背景・タイムラプス<div class="files">plot_decomp.py · ../uchuu-haiku/build_figs.py · build_amacho_assets.py</div></div></div>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4"><span class="n">04</span>Phase 1–2: 取得と HyP3 InSAR</h2>
+<p>SLC（Single Look Complex）シーンを <code class="inline">asf_search</code> で検索し、隣接ペアを <code class="inline">hyp3_sdk</code> で HyP3 クラウドに投入する。HyP3 が GAMMA で位相アンラップ済み干渉図（<code class="inline">*_unw_phase.tif</code>）とコヒーレンス（<code class="inline">*_corr.tif</code>）を返す。v7（ascending 追加）の投入コードが下記。<b>第 2 視線方向</b>を足すことが、後の U/EW 分解の前提になる。</p>
+
+<div class="codecap">Phase 2 — <b>submit_hyp3_v7.py</b>（S1C ascending path 83 を 12日/24日ペアで投入）</div>
+<pre class="code"><script type="text/plain">"""v7 用：S1C ascending path 83（13 シーン）で第 2 viewing geometry を追加。
+
+descending p90 (v3+v6) と組み合わせると、
+LOS → vertical + east-west の 2 成分分解が可能。
+12 日ペア 12 + 24 日ペア 11 = 23 ペア（230 クレジット）
+"""
+from datetime import datetime
+import asf_search as asf
+from hyp3_sdk import HyP3
+
+AMACHO_WKT = (
+    "POLYGON((133.05 36.05, 133.15 36.05, 133.15 36.13, 133.05 36.13, 133.05 36.05))"
+)
+START = datetime(2025, 6, 1)
+END = datetime(2026, 5, 5)
+
+
+def main() -> None:
+    results = asf.geo_search(
+        intersectsWith=AMACHO_WKT,
+        platform=asf.PLATFORM.SENTINEL1,
+        processingLevel=asf.PRODUCT_TYPE.SLC,
+        beamMode=asf.BEAMMODE.IW,
+        start=START,
+        end=END,
+    )
+    # ascending path 83 の S1C シーンだけ抽出し、時刻順にソート
+    asc_p83 = [
+        r for r in results
+        if r.properties["flightDirection"] == "ASCENDING"
+        and r.properties["pathNumber"] == 83
+        and r.properties["sceneName"].startswith("S1C_")
+    ]
+    asc_p83.sort(key=lambda r: r.properties["startTime"])
+
+    # 連続ペア（12日）と skip-1 ペア（24日）でネットワークを冗長化
+    pairs_12d = list(zip(asc_p83, asc_p83[1:]))
+    pairs_24d = list(zip(asc_p83, asc_p83[2:]))
+
+    hyp3 = HyP3()
+    submitted = []
+    for i, (ref, sec) in enumerate(pairs_12d + pairs_24d):
+        ref_name = ref.properties["sceneName"]
+        sec_name = sec.properties["sceneName"]
+        job_name = f"amacho-v7-{ref.properties['startTime'][:10]}-{sec.properties['startTime'][:10]}"
+        include_aux = i == 0  # DEM/LV/inc は最初の1ペアだけ
+        batch = hyp3.submit_insar_job(
+            granule1=ref_name,
+            granule2=sec_name,
+            name=job_name,
+            include_displacement_maps=False,
+            include_look_vectors=include_aux,
+            include_inc_map=include_aux,
+            include_dem=include_aux,
+            include_wrapped_phase=True,
+            looks="20x4",
+        )
+        for j in batch:
+            submitted.append((job_name, j.job_id))</script></pre>
+
+<p class="note">なぜ 12日 + 24日の混合か → 12日連続ペアは temporal decorrelation が小さく高コヒーレンス、24日 skip ペアはネットワーク冗長性を上げて unwrap 誤差検出に効く。両方入れて MST（最小全域木）+ coherence-based の網を張る。</p>
+
+<div class="figgrid">
+  <figure class="dark"><img src="assets/sar/00_iw3_overview.png" alt="IW3 overview">
+    <figcaption><b>取得シーンのオーバービュー</b> — Sentinel-1 IW（sub-swath IW3）の振幅画像。AOI（島前 3 島）の位置と海陸コントラストを確認する一次プロダクト。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/02_03_interferogram_coherence.png" alt="interferogram and coherence">
+    <figcaption><b>干渉図とコヒーレンス</b> — HyP3/GAMMA が生成した wrapped 干渉位相（左）とコヒーレンス（右）。陸域の高コヒーレンス、海域・植生域の低下が見える。SBAS の入力品質はここで決まる。</figcaption></figure>
+</div>
+<div class="figgrid">
+  <figure class="dark"><img src="assets/sar/01_hsv_amacho.png" alt="HSV interferogram">
+    <figcaption><b>HSV 合成</b> — 位相を色相、コヒーレンスを彩度にマップした干渉図表現。位相縞の連続性を一目で評価できる。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/sbas_velocity.png" alt="early SBAS velocity">
+    <figcaption><b>初期 SBAS 速度場</b> — 単一軌道 LOS 速度の初期版（分解・参照点修正前）。この段階では「島全体が上昇」に見えており、後にバイアスと判明する。</figcaption></figure>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5"><span class="n">05</span>Phase 3: MintPy SBAS 時系列解析</h2>
+<p>HyP3 干渉図群を MintPy の <code class="inline">smallbaselineApp.py</code> に流し込み、SBAS（Small BAseline Subset）法で各取得日の累積変位と線形速度を逆解析する。設定の要点:</p>
+<table>
+  <thead><tr><th>パラメータ</th><th>値</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code class="inline">mintpy.load.processor</code></td><td>hyp3</td><td>HyP3/GAMMA 出力を読む</td></tr>
+    <tr><td><code class="inline">network.coherenceBased</code></td><td>yes (minCoherence 0.3)</td><td>低コヒーレンスペアをネットワークから除外</td></tr>
+    <tr><td><code class="inline">network.keepMinSpanTree</code></td><td>yes</td><td>MST で連結性を保証</td></tr>
+    <tr><td><code class="inline">reference.minCoherence</code></td><td>auto (0.85)</td><td>参照点候補の品質下限</td></tr>
+    <tr><td><code class="inline">troposphericDelay.method</code></td><td><span class="bad">no</span></td><td>ERA5 大気補正は不採用（§11.4）</td></tr>
+    <tr><td><code class="inline">network.excludeDate</code></td><td>7–9月の15日付</td><td>雨季 decorrelation 回避（§11.1）</td></tr>
+  </tbody>
+</table>
+
+<div class="codecap">Phase 3 — <b>smallbaselineApp.cfg</b>（夏季除外の核心。15 シーンを inversion から外す）</div>
+<pre class="code"><script type="text/plain">mintpy.load.processor        = hyp3
+mintpy.load.unwFile          = ../hyp3_products/*/*_unw_phase.tif
+mintpy.load.corFile          = ../hyp3_products/*/*_corr.tif
+mintpy.load.demFile          = ../hyp3_products/*/*_dem.tif
+mintpy.load.incAngleFile     = ../hyp3_products/*/*_lv_theta.tif
+mintpy.load.azAngleFile      = ../hyp3_products/*/*_lv_phi.tif
+mintpy.load.waterMaskFile    = ../hyp3_products/*/*_water_mask.tif
+
+mintpy.network.coherenceBased = yes
+mintpy.network.minCoherence   = 0.3
+mintpy.network.keepMinSpanTree = yes
+
+# --- 雨季（7-9月）C-band 植生 decorrelation 回避 ---
+mintpy.network.excludeDate = 20240702,20240714,20240726,20240807,20240819,20240831,20240912,20240924,20250709,20250721,20250802,20250814,20250826,20250907,20250919
+
+# AOI が小さく ERA5/GACOS は逆効果 → 大気補正なし
+mintpy.troposphericDelay.method = no</script></pre>
+
+<p>出力は <code class="inline">timeseries_ramp_demErr.h5</code>（deramp + DEM 誤差補正済みの累積変位）と <code class="inline">velocity.h5</code>（線形速度 + その std）。後者がこの後すべての入力になる。タイムラプス可視化（§13）は前者の各エポックを描いている。</p>
+
+<h4>MintPy 標準診断プロット（v7 ascending）</h4>
+<p>MintPy が <code class="inline">pic/</code> に自動出力する品質診断。inversion がどのピクセルで信頼できるかを判断する材料。</p>
+<div class="figgrid g3">
+  <figure class="dark"><img src="assets/sar/mp_velocity.png" alt="velocity">
+    <figcaption><b>velocity.h5</b> — v7 単独 LOS 速度場（σ_LOS = 5.36 mm/yr）。分解前の生の視線速度。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_avgSpatialCoh.png" alt="avg spatial coherence">
+    <figcaption><b>avgSpatialCoh</b> — 全干渉図平均の空間コヒーレンス。陸域が高く、ここが解析の有効域。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_temporalCoherence.png" alt="temporal coherence">
+    <figcaption><b>temporalCoherence</b> — 時系列 inversion の整合度。&gt;0.95 が参照点候補の条件（§6）。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_maskTempCoh.png" alt="mask temporal coherence">
+    <figcaption><b>maskTempCoh</b> — temporalCoherence 閾値で作る有効ピクセルマスク。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_geometryGeo.png" alt="geometry">
+    <figcaption><b>geometryGeo</b> — 入射角・方位角・高さ等の観測幾何。U/EW 分解の G 行列はここから組む。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_numInvIfgram.png" alt="num inverted ifgrams">
+    <figcaption><b>numInvIfgram</b> — 各ピクセルが何本の干渉図で拘束されたか。ネットワーク冗長性の地図。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_coherence.png" alt="coherence">
+    <figcaption><b>coherence</b> — 代表ペアのコヒーレンス。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_unwrapPhase.png" alt="unwrap phase">
+    <figcaption><b>unwrapPhase</b> — アンラップ済み位相。2π 跳びがあると後段の偽信号源になる（§8）。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/mp_avgPhaseVelocity.png" alt="avg phase velocity">
+    <figcaption><b>avgPhaseVelocity</b> — 位相速度の平均。velocity 推定の素データ。</figcaption></figure>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6"><span class="n">06</span>Phase 4: 参照点の選定と修正</h2>
+<p>SBAS は差分解析なので「動かない 1 点」を 0 と固定し、全ピクセルをそこからの相対値で表す。<b>この基準点が実は動いていると、全体に系統バイアスが乗る</b>。当初の参照点は完新世<b>沖積層</b>の上にあり、自重圧密で ~1 mm/yr 沈下していた。これが「島全体が +1〜3 mm/yr 上昇」という<b>誤った見かけ</b>を生んでいた。</p>
+<p>修正は 2 段階。まず <code class="inline">pick_reference.py</code> が、両軌道で <code class="inline">temporalCoherence &gt; 0.95</code> かつ <code class="inline">velocityStd &lt; 1.5 mm/yr</code> かつ AOI 端から 5px 以上内側、という条件で岩盤上の安定候補を上位 10 抽出する。</p>
+
+<div class="codecap">Phase 4a — <b>pick_reference.py</b>（マスク条件と品質スコア、空間的 NMS で候補抽出）</div>
+<pre class="code"><script type="text/plain"># 両軌道（desc=d, asc=a）を共通グリッドにクロップし mm/yr 化済みとする
+# 条件: 両方で TC>0.95, σ<1.5 mm/yr, かつ有効ピクセル
+valid = (
+    (~np.isnan(vd)) & (~np.isnan(va))
+    & (vd != 0) & (va != 0)
+    & (td > 0.95) & (ta > 0.95)
+    & (sd < 1.5) & (sa < 1.5)
+)
+
+# 品質スコア（小さいほど良い）: 速度 std + (1-コヒーレンス)*5
+score = np.where(valid, (sd + sa) / 2 + (1 - td) * 5 + (1 - ta) * 5, np.inf)
+
+# AOI 端から 5px 内側のみ（edge effect 回避）
+edge_buf = np.zeros_like(score, dtype=bool)
+edge_buf[5:-5, 5:-5] = True
+score = np.where(edge_buf, score, np.inf)
+
+# 空間的 NMS: 互いに 4px (>=320m) 以上離れた上位 10 候補
+flat = np.argsort(score, axis=None)
+candidates = []
+SEP = 4
+for idx in flat:
+    if not np.isfinite(score.ravel()[idx]):
+        break
+    r, c = divmod(int(idx), Wd)
+    too_close = any(abs(r-cr) < SEP and abs(c-cc) < SEP for cr, cc, _ in candidates)
+    if too_close:
+        continue
+    candidates.append((r, c, score[r, c]))
+    if len(candidates) >= 10:
+        break</script></pre>
+
+<figure class="dark"><img src="assets/sar/ref_quality_map.png" alt="reference quality map">
+  <figcaption><b>ref_quality_map.png</b> — 参照点品質スコア地図（明るいほど高品質）。赤丸が上位 10 候補、黒×が旧参照点（沖積層・不適）。両軌道で TC&gt;0.95・σ&lt;1.5 mm/yr を満たす点は AOI 内で限られ、岩盤域に偏在する。</figcaption></figure>
+
+<p>選ばれた候補 #3（<b>36.10265°N, 133.10300°E、鮮新世アルカリ玄武岩＝岩盤</b>）で両軌道を再参照する。線形 SBAS なので「全ピクセルから新参照点の速度を引く」だけで再参照が完結する点に注目。</p>
+
+<div class="codecap">Phase 4b — <b>rereference_and_decomp.py</b>（新参照点の速度を全ピクセルから減算 → 分解を再実行）</div>
+<pre class="code"><script type="text/plain">NEW_REF_LAT = 36.10265
+NEW_REF_LON = 133.10300  # alkali basalt (Mio-Pliocene), bedrock
+
+def reref(folder, label):
+    """新 ref の velocity を全ピクセルから引く。線形なのでこれで十分。"""
+    dst = OUT / f"{label}_velocity.h5"
+    shutil.copy(ROOT / folder / "velocity.h5", dst)
+    with h5py.File(dst, "r+") as f:
+        v = f["velocity"][:]
+        r, c, east, north = utm_idx(dict(f.attrs), NEW_REF_LAT, NEW_REF_LON)
+        v_ref = v[r, c]
+        valid = np.isfinite(v) & (v != 0)
+        v[valid] = v[valid] - v_ref     # ← 再参照の本体
+        f["velocity"][...] = v
+        f.attrs["REF_LAT"], f.attrs["REF_LON"] = NEW_REF_LAT, NEW_REF_LON
+    return dst
+
+# desc(v6') と asc(v7) を岩盤参照で作り直してから分解へ
+v_d = reref("mintpy",    "v6prime_desc")
+v_a = reref("mintpy_v7", "v7_asc")
+decomp(v_d, v_a)   # → asc_desc2horz_vert.py を subprocess 実行</script></pre>
+
+<p>効果は σ では小さい（2.89→2.49, −14%）が、<b>median が両成分とも 0.00 に収束</b>し「島は安定」という正しい解釈に修正された。参照点の選定は精度だけでなく<b>地球科学的結論の正しさに直結する</b>。</p>
+<table>
+  <thead><tr><th>成分</th><th class="num">BEFORE 沖積層</th><th class="num">AFTER 岩盤</th><th class="num">Shift</th></tr></thead>
+  <tbody>
+    <tr><td>U mean</td><td class="num">+1.15</td><td class="num">+0.21</td><td class="num">−0.94</td></tr>
+    <tr><td>U median</td><td class="num">+0.60</td><td class="num good">+0.00</td><td class="num">−0.60</td></tr>
+    <tr><td>EW mean</td><td class="num">−1.03</td><td class="num">+0.23</td><td class="num">+1.26</td></tr>
+    <tr><td>EW median</td><td class="num">−0.51</td><td class="num good">+0.00</td><td class="num">+0.51</td></tr>
+  </tbody>
+</table>
+
+<div class="figgrid">
+  <figure class="dark"><img src="assets/sar/compare_U_before_after.png" alt="U before/after reference fix">
+    <figcaption><b>compare_U_before_after.png</b> — 垂直（U）成分の参照点修正前後。沖積層参照（左）では島全体が一様にオフセットしていたが、岩盤参照（右）で median が 0 に収束。「島全体が上昇」という見かけが消える。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/compare_EW_before_after.png" alt="EW before/after reference fix">
+    <figcaption><b>compare_EW_before_after.png</b> — 東西（EW）成分の同比較。EW にも +1.26 mm/yr の系統オフセットがあり、修正で中立化された。</figcaption></figure>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7"><span class="n">07</span>Phase 5: U/EW 軌道分解の数学</h2>
+<p>Sentinel-1 の LOS 速度は地表変位 3 成分（E, N, U）を 1 つのスカラーに射影した量で、単一軌道では向きが分からない。ascending と descending の 2 視線方向を連立すれば、垂直 U と東西 EW を分離できる（南北 N は極軌道ゆえ感度が低く、無視する）。</p>
+
+<h4>LOS 観測方程式</h4>
+<div class="math">V_LOS = V·L = V_E·L_E + V_N·L_N + V_U·L_U<br>L = (−sinθ·sinα, sinθ·cosα, cosθ)   θ=入射角, α=LOS方位角</div>
+
+<h4>海士町の幾何（θ ≈ 39°）</h4>
+<table>
+  <thead><tr><th>軌道</th><th class="num">入射角 θ</th><th class="num">heading</th><th>LOS 単位ベクトル L = (E, N, U)</th></tr></thead>
+  <tbody>
+    <tr><td>Ascending (v7, p83)</td><td class="num">39.0°</td><td class="num">−12.5°</td><td>(−0.614, +0.136, +0.777)</td></tr>
+    <tr><td>Descending (v6', p90)</td><td class="num">39.0°</td><td class="num">−167.5°</td><td>(+0.614, +0.136, +0.777)</td></tr>
+  </tbody>
+</table>
+
+<h4>連立解（2 観測 → 2 未知数）</h4>
+<div class="math">
+[ V_LOS,desc ]   [ L_E,desc  L_U,desc ] [ V_E ]<br>
+[ V_LOS,asc  ] = [ L_E,asc   L_U,asc  ] [ V_U ]<br>
+<br>
+d = G·m    →    m = (Gᵀ G)⁻¹ Gᵀ d   （ピクセルごとに pseudo-inverse）
+</div>
+<p>E 成分は asc/desc で<b>符号が逆</b>（±0.614）なので、和差で V_E と V_U がきれいに分離する。実装は MintPy 付属 <code class="inline">asc_desc2horz_vert.py</code> が各ピクセルのジオメトリ（incidence / azimuth）から G を組んで解く。</p>
+
+<div class="codecap">Phase 5 — 分解の実行コマンド（各軌道の geometryGeo.h5 で視線ベクトルを与える）</div>
+<pre class="code"><script type="text/plain">asc_desc2horz_vert.py \
+  decomposition/rereferenced/v6prime_desc_velocity.h5 \
+  decomposition/rereferenced/v7_asc_velocity.h5 \
+  -g mintpy/inputs/geometryGeo.h5  mintpy_v7/inputs/geometryGeo.h5 \
+  -o decomposition/rereferenced/velocity_horz.h5 \
+     decomposition/rereferenced/velocity_vert.h5</script></pre>
+
+<h4>2 つの落とし穴</h4>
+<ul>
+  <li><b>片軌道のみ有効なピクセル</b> — <code class="inline">asc_desc2horz_vert.py</code> は 1 観測だけでも pseudo-inverse で“解”を返すが、それは事実上 asc-only / desc-only で 2D 連立の物理的意味を持たない。最終解析は<b>両軌道とも有効なピクセルのみ</b>採用。</li>
+  <li><b>V_N → V_U リーク</b> — N 成分を 0 と仮定するため、実際に V_N≠0 だと L_N（≈+0.136）経由で U に漏れる。リーク量 ≈ 0.175·V_N。プレート運動の V_N = −13.62 mm/yr の場合 ≈ −2.38 mm/yr。<b>相対系では参照点でも同量漏れるので消える</b>が、絶対化（§9）で顕在化する。</li>
+</ul>
+
+<h4>分解結果マップ</h4>
+<div class="figgrid">
+  <figure class="dark"><img src="assets/sar/v7_decomp_U.png" alt="U decomposition">
+    <figcaption><b>v7_decomp_U.png</b> — 垂直（U）速度場（生）。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/v7_decomp_U_robust.png" alt="U robust">
+    <figcaption><b>v7_decomp_U_robust.png</b> — U robust 版（中央値フィルタ + 隣接整合）。大部分が白＝0 mm/yr（不動）。右の濃青/濃赤の小クラスタが知夫里島 SW の局所変動と NE の unwrap 由来スパイク。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/v7_decomp_EW.png" alt="EW decomposition">
+    <figcaption><b>v7_decomp_EW.png</b> — 東西（EW）速度場（生）。</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/v7_decomp_EW_robust.png" alt="EW robust">
+    <figcaption><b>v7_decomp_EW_robust.png</b> — EW robust 版。こちらも島の主部はほぼ中立。</figcaption></figure>
+</div>
+
+<h4>統計値（岩盤参照・相対系）</h4>
+<div class="grid2">
+  <div class="card"><h4>Vertical (U)</h4>
+    <table><tbody>
+      <tr><td>mean</td><td class="num">+0.21 mm/yr</td></tr>
+      <tr><td>median</td><td class="num good">+0.00 mm/yr</td></tr>
+      <tr><td>σ_U</td><td class="num">2.49 mm/yr</td></tr>
+      <tr><td>P5 / P95</td><td class="num">−2.53 / +3.79</td></tr>
+      <tr><td>有効px</td><td class="num">4,777 (robust 4,368)</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><h4>East-West (EW)</h4>
+    <table><tbody>
+      <tr><td>mean</td><td class="num">+0.23 mm/yr</td></tr>
+      <tr><td>median</td><td class="num good">+0.00 mm/yr</td></tr>
+      <tr><td>σ_EW</td><td class="num">2.82 mm/yr</td></tr>
+      <tr><td>P5 / P95</td><td class="num">−3.16 / +4.03</td></tr>
+      <tr><td>有効px</td><td class="num">重なり領域のみ</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8"><span class="n">08</span>Phase 6: Robust 統計・ホットスポット</h2>
+<p>分解後のピクセルにロバスト統計を 2 段でかける。①3×3 の median_filter（<code class="inline">scipy.ndimage</code>）、②<code class="inline">|pixel − median_smooth| &lt; 5 mm/yr</code> で外れ値除去。有効ピクセル維持率 68–75%。これにより unwrap 誤差由来のスパイク（北東沿岸の ±20 mm/yr 偽信号）を抑えつつ、真の局所変動（知夫里島 SW 隆起）を残す。</p>
+<p>残ったクラスタを <code class="inline">hotspots_latlon.py</code> でピクセル → 緯度経度に変換し、地質図と照合する。これが「中ノ島は不動だが、知夫里島 SW だけ +15〜25 mm/yr」という<b>判明事実の空間的根拠</b>になる。</p>
+
+<figure class="dark"><img src="assets/sar/timeseries_points.png" alt="timeseries of representative points">
+  <figcaption><b>timeseries_points.png</b> — 代表 6 点の LOS 累積変位（青=desc, 赤=asc）。<b>Reference</b> と <b>Island center stable</b> はフラット（不動）。<b>Mid-uplift / SW broad uplift</b> は実変動と判断。<b>NE subs/uplift cluster</b> は途中で ±30 mm の階段状ジャンプ＝2π unwrap 誤差の疑い（suspect）。実信号と人工物を時系列の形で切り分けている。</figcaption></figure>
+<figure class="dark"><img src="assets/sar/ne_cluster_phase_check.png" alt="NE cluster phase check">
+  <figcaption><b>ne_cluster_phase_check.png</b> — 北東沿岸クラスタの位相検査。±20 mm/yr 級の偽信号が個別干渉図の unwrap 誤差に起因することの確認図。</figcaption></figure>
+
+<!-- ============ 9 ============ -->
+<h2 id="s9"><span class="n">09</span>Phase 7: ITRF2014 絶対化（GNSS）</h2>
+<p>SBAS の出力はあくまで参照点ゼロの<b>相対速度</b>。「島が動いていないのか、一様に動いているのか」は相対系では区別できない。そこで GNSS 速度を参照点に tie し、全ピクセルを ITRF2014 絶対系へ移す。</p>
+<p>ただし隠岐諸島には公開 GNSS 点（IGS/GEONET）が無い。そこでユーラシアプレート上の韓国 2 点（DAEJ・SUWN）の ITRF2014 実測値と、Altamimi+2017 の<b>プレート運動モデル（PMM, Euler pole）</b>を組み合わせ、中ノ島の絶対速度を推定する。</p>
+
+<h4>PMM による予測速度（ECEF → ENU）</h4>
+<div class="math">
+Ω_EURA = (−0.085, −0.531, +0.770) mas/yr   [Altamimi+2017, Table 1]<br>
+1 mas/yr = 4.848×10⁻⁹ rad/yr<br>
+<br>
+v_ECEF = ω × r        （剛体回転, r は WGS84 ECEF 位置）<br>
+v_ENU  = R(φ,λ) · v_ECEF      （ENU 回転行列で局所座標へ）
+</div>
+<p>韓国 2 点で「実測 − PMM 予測」の残差（&lt; 1 mm/yr）を求め、それを中ノ島の PMM 予測に足し戻す（緯度補正）:</p>
+<div class="math">V_obs(Oki) ≈ V_PMM(Oki) + [ V_obs(Korea_avg) − V_PMM(Korea_avg) ]</div>
+
+<h4>中ノ島の推定絶対速度（参照点 36.10265°N, 133.10300°E）</h4>
+<table>
+  <thead><tr><th>成分</th><th class="num">値 (mm/yr)</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td>V_E</td><td class="num">+25.97</td><td>ユーラシアプレートと共に東進</td></tr>
+    <tr><td>V_N</td><td class="num">−13.62</td><td>南向き成分</td></tr>
+    <tr><td>V_U</td><td class="num">+0.83</td><td>ほぼ静止（垂直）</td></tr>
+  </tbody>
+</table>
+<p class="note">水平の絶対速度 ≈ √(25.97² + 13.62²) ≈ <b>29 mm/yr ≈ 約 2〜3 cm/yr 東〜東北東</b>。これが「宇宙連句」シーン 3「プレートに乗りて流るる春の島」の数値根拠（2 cm/yr ENE）。<b>島は“動かない”が、島ごと毎年 3 cm 運ばれている</b> — 相対系と絶対系で答えが反転する、という認識論的オチに繋がる。</p>
+
+<!-- ============ 10 ============ -->
+<h2 id="s10"><span class="n">10</span>精度向上の履歴（σ 9.82 → 2.49 mm/yr）</h2>
+<p>6 段階の試行で σ を 75% 低減した。1 つの失敗（v6 の悪化）を含めて記録する。バーは σ（短いほど良い）。</p>
+
+<div class="barwrap">
+  <div class="barlabel"><span>v3 — descending 1yr baseline</span><span>9.82 (LOS)</span></div>
+  <div class="bar"><span style="width:72%;background:var(--ink-faint)"></span></div>
+  <div class="barlabel"><span>v6 — descending 2yr（夏季込み）✗悪化</span><span>13.68 (LOS)</span></div>
+  <div class="bar"><span style="width:100%;background:var(--bad)"></span></div>
+  <div class="barlabel"><span>v6' — 夏季除外</span><span>8.52 (LOS)</span></div>
+  <div class="bar"><span style="width:62%;background:var(--warn)"></span></div>
+  <div class="barlabel"><span>v7 — ascending 1yr</span><span>5.36 (LOS)</span></div>
+  <div class="bar"><span style="width:39%;background:var(--accent2)"></span></div>
+  <div class="barlabel"><span>v6'+v7 — U/EW 分解</span><span>2.89 (σ_U)</span></div>
+  <div class="bar"><span style="width:21%;background:var(--accent)"></span></div>
+  <div class="barlabel"><span>+ 岩盤 reference（最終版）</span><span>2.49 (σ_U)</span></div>
+  <div class="bar"><span style="width:18%;background:var(--accent)"></span></div>
+</div>
+
+<table>
+  <thead><tr><th>版</th><th>構成</th><th class="num">ペア</th><th class="num">σ</th><th class="num">v3比</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr><td>v3</td><td>S1A desc p90, 1yr</td><td class="num">~36</td><td class="num">9.82</td><td class="num">—</td><td>baseline</td></tr>
+    <tr><td>v6</td><td>desc 2yr（夏含む）</td><td class="num">57</td><td class="num bad">13.68</td><td class="num bad">+39%</td><td class="bad">✗ 悪化</td></tr>
+    <tr><td>v6'</td><td>desc 夏季除外</td><td class="num">42</td><td class="num">8.52</td><td class="num good">−13%</td><td class="good">✓</td></tr>
+    <tr><td>v7</td><td>S1C asc p83</td><td class="num">23</td><td class="num">5.36</td><td class="num good">−45%</td><td class="good">✓</td></tr>
+    <tr><td>v6'+v7</td><td>asc+desc 分解</td><td class="num">—</td><td class="num">2.89</td><td class="num good">−71%</td><td class="good">✓✓</td></tr>
+    <tr><td>最終</td><td>+ 岩盤 ref</td><td class="num">—</td><td class="num good">2.49</td><td class="num good">−75%</td><td class="good">✓✓</td></tr>
+  </tbody>
+</table>
+
+<p>精度向上は 3 層構造で理解できる:</p>
+<table>
+  <thead><tr><th>層</th><th>施策</th><th>効果の種類</th><th class="num">Δσ</th></tr></thead>
+  <tbody>
+    <tr><td>データ品質</td><td>夏季除外 (v6→v6')</td><td>ノイズ源の除去</td><td class="num">−5.16</td></tr>
+    <tr><td>観測幾何</td><td>別軌道追加 + 連立</td><td>次元拡張 + 誤差平均化</td><td class="num">−5.63</td></tr>
+    <tr><td>参照系</td><td>岩盤 reference</td><td>系統バイアス除去</td><td class="num">−0.40</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 11 ============ -->
+<h2 id="s11"><span class="n">11</span>効いたテクニックと効かなかったもの</h2>
+
+<h3>11.1 雨季（7–9月）シーン除外 ✓ −37.7%</h3>
+<p>C-band（λ=5.5cm）の位相は地表散乱体の配置に依存する。海士町の 7–9 月は ①植生含水量の急増（誘電率変化）②葉量ピーク（canopy 微小変動）③大気水蒸気増大 が重なり、コヒーレンスが急落。低品質ペアが inversion にノイズを持ち込む。<code class="inline">network.excludeDate</code> で 15 シーンを外すと σ 13.68 → 8.52。<b>ペアを減らしたのに精度が上がる</b> = 「良質な少数 &gt; 低質を含む多数」。</p>
+
+<h3>11.2 asc + desc 連立分解 ✓ −46%</h3>
+<p>別軌道追加は<b>二重の効果</b>を持つ。①LOS 1 成分 → U/EW 2 成分への次元拡張、②2 独立観測の連立による誤差平均化。理論予測（~29% 低減）を超える −46% が出たのは、各 LOS の系統的大気ノイズが分解時に部分キャンセルされたためと推定。N 成分は原理的に解けない、両軌道重なり領域に限られる（−30% px）、という制約付き。</p>
+
+<h3>11.3 岩盤参照点 ✓ バイアス除去</h3>
+<p>σ への寄与は小さい（−0.40）が本質はバイアス除去（§6）。沖積層参照点が ~1 mm/yr 沈下していた事実が事後判明し、median が 0 に収束。<b>精度の数字より、結論の正しさを救った</b>施策。</p>
+
+<h3>11.4 ERA5 対流圏補正 ✗ 不採用</h3>
+<p>一般には σ を 30–50% 下げる定番補正だが、本ケースでは<b>意図的に OFF</b>。理由は AOI が ~30×20km と小さく、ERA5 の空間分解能 ~31km ではグリッド点が 1–2 個しか入らず、対流圏遅延の空間勾配を解像できないから。不正確な補正は<b>かえって悪化させるリスク</b>がある。より高解像度の GACOS を申請したが本レポート時点で未適用。大気残差は最終精度 σ_U=2.49 の支配的要因の一つと推定される。</p>
+
+<!-- ============ 12 ============ -->
+<h2 id="s12"><span class="n">12</span>判明事実と解釈</h2>
+<div class="grid2">
+  <div class="card"><h4>① 島全体は中立</h4><p>U median 0.00 / EW median 0.00 mm/yr。系統的変動は検出限界以下。当初の「+1〜3 mm/yr 上昇」は沖積層参照点バイアスで、訂正済み。</p></div>
+  <div class="card"><h4>② 知夫里島 SW・赤壁 +15〜25 mm/yr</h4><p>36.018°N, 133.012°E（中ノ島ではなく知夫里島）。鮮新世アルカリ玄武岩、二段の波食台＝過去の隆起証拠。候補は熱水/地下水位/重力性斜面変形。<b>唯一の残課題</b>。</p></div>
+  <div class="card"><h4>③ 観測アーチファクト 3 つ</h4><p>北東沿岸 −22 / +19 mm/yr は timeseries の 2π ステップ（unwrap 誤差）。旧 ref 周囲 +1 mm/yr は沖積層圧密の相対バイアス。いずれも実信号ではない。</p></div>
+  <div class="card"><h4>④ なぜ静かか</h4><p>隠岐島前カルデラは約 600 万年前の活動で完新世以降の噴火なし（＝気象庁「活火山」ではない）。プレート境界からも遠い。観測変動はほぼ全て局所現象。</p></div>
+</div>
+<p class="tldr" style="margin-top:24px"><b>解釈の核</b> — 「<b>変動が無いことが定量的に確認できた</b>」という積極的価値。災害リスク・社会基盤管理の観点で「測った上での静寂」は意味を持つ。そして絶対系では島ごと年 ~3cm 東進している（§9）— <b>動くと動かないは観測者の基準系で決まる</b>。これが詩の主題になった。</p>
+
+<!-- ============ 13 ============ -->
+<h2 id="s13"><span class="n">13</span>可視化レイヤ（uchuu-haiku）全コード</h2>
+<p>ここからは <code class="inline">uchuu-haiku/</code> 側。SAR 解析の最終成果物（<code class="inline">velocity_vert.h5</code>, <code class="inline">timeseries_ramp_demErr.h5</code>）を入力に、俳句サイト「不易」用の図・背景・タイムラプスを matplotlib で焼く 2 本のスクリプト。和紙色パレットで「動かない＝紙に溶ける」を視覚化するのが設計思想。</p>
+
+<h3>13.1 build_amacho_assets.py — 4 シーン背景 + タイムラプス</h3>
+<p>共通の地（velocity_vert）に、シーンごとの overlay（自転 streak / プレート矢印 / σ 等高線）を焼き込む。中央値ゼロが紙色（<code class="inline">#f5f3ec</code>）に溶け、ゆらぎだけが残る発散カラーマップが肝。</p>
+
+<div class="codecap"><b>uchuu-haiku/build_amacho_assets.py</b>（全文）</div>
+<pre class="code"><script type="text/plain">"""海士町シーン用の背景画像を 4 枚生成する。
+
+velocity_vert.h5（SAR 垂直速度）を共通の地として、
+シーンごとに異なる overlay を焼き込んだ PNG を出力する。
+出力: uchuu-haiku/amacho/assets/bg_scene{1..4}.png
+"""
+from __future__ import annotations
+
+import os
+_VENV = "/Users/kosuke/ai/earth-sensing-group/earth-sensing/sar-amacho-vis/.venv"
+
+from pathlib import Path
+import h5py
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import FancyArrow
+
+ROOT = Path("/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku")
+OUT = ROOT / "amacho" / "assets"
+OUT.mkdir(parents=True, exist_ok=True)
+
+H5 = Path(
+    "/Users/kosuke/ai/earth-sensing-group/earth-sensing/"
+    "sar-amacho-vis/decomposition/rereferenced/velocity_vert.h5"
+)
+
+with h5py.File(H5, "r") as f:
+    v = f["velocity"][:]
+    attrs = dict(f.attrs)
+
+v_mm = v * 1000.0                                   # m/yr -> mm/yr
+v_mm = np.where(np.abs(v_mm) < 1e-9, np.nan, v_mm)  # nodata/完全ゼロは NaN
+VLIM = 6.0                                          # 表示クリップ ±6 mm/yr
+PAPER = "#f5f3ec"                                   # 紙の色（emaki と同系）
+
+# 和紙背景に映える発散カラーマップ（藍-紙-朱）。真ん中=動かない=紙に溶ける
+CMAP = LinearSegmentedColormap.from_list(
+    "amacho_div",
+    [
+        (0.00, "#3a5878"),   # 濃藍
+        (0.25, "#6f8aa8"),   # 藍
+        (0.45, "#d8d4c5"),   # 紙寄り
+        (0.50, PAPER),       # 真ん中
+        (0.55, "#e6cfc2"),   # 紙寄り（朱側）
+        (0.75, "#b87a6a"),   # 朱
+        (1.00, "#8a4438"),   # 濃朱
+    ],
+)
+
+def make_base(figsize=(12, 8), dpi=120):
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+    fig.patch.set_facecolor(PAPER)
+    ax.set_facecolor(PAPER)
+    ax.set_axis_off()
+    return fig, ax
+
+def imshow_velocity(ax, alpha=0.85):
+    return ax.imshow(v_mm, cmap=CMAP, vmin=-VLIM, vmax=VLIM,
+                     alpha=alpha, interpolation="bilinear")
+
+# === シーン 1：不動 === 単純な velocity マップ。中央値ゼロが背景色に溶ける
+fig, ax = make_base()
+imshow_velocity(ax, alpha=0.75)
+fig.savefig(OUT / "bg_scene1.png", bbox_inches="tight", pad_inches=0, facecolor=PAPER, dpi=120)
+plt.close(fig)
+
+# === シーン 2：しかし（地球は廻る）=== 東向きの細い流線（自転）を重ねる
+fig, ax = make_base()
+imshow_velocity(ax, alpha=0.55)
+H, W = v_mm.shape
+n_lines = 8
+for i in range(n_lines):
+    y = (i + 0.5) * H / n_lines
+    xs = np.linspace(0, W, 200)
+    alphas = np.linspace(0.0, 0.55, 200)
+    for j in range(len(xs) - 1):
+        ax.plot(xs[j:j+2], [y, y], color="#1a1a1a",
+                alpha=alphas[j] * 0.4, linewidth=0.6, solid_capstyle="round")
+    ax.annotate("", xy=(W * 0.97, y), xytext=(W * 0.93, y),
+                arrowprops=dict(arrowstyle="->", color="#1a1a1a", alpha=0.4, lw=0.7))
+ax.set_xlim(0, W); ax.set_ylim(H, 0)
+fig.savefig(OUT / "bg_scene2.png", bbox_inches="tight", pad_inches=0, facecolor=PAPER, dpi=120)
+plt.close(fig)
+
+# === シーン 3：漂流（プレート ESE）=== ESE 方向（azimuth 117.6°）の太い矢印
+fig, ax = make_base()
+imshow_velocity(ax, alpha=0.5)
+H, W = v_mm.shape
+cx, cy = W * 0.30, H * 0.45
+az_rad = np.radians(117.6)              # azimuth from north, clockwise
+# 画像座標: 北=上=y小, 南=下=y大 → dx=+sin(az), dy=-cos(az)
+dx = np.sin(az_rad) * W * 0.55
+dy = -np.cos(az_rad) * H * 0.55
+arrow = FancyArrow(cx, cy, dx, dy, width=2.5, head_width=14, head_length=18,
+                   length_includes_head=True, color="#2d6a3a", alpha=0.7, linewidth=0)
+ax.add_patch(arrow)
+for offset in [-30, -15, 15, 30]:      # 並行する細線でプレート流れ感
+    perp = np.array([-dy, dx]) / np.linalg.norm([dx, dy])
+    ox, oy = cx + perp[0] * offset, cy + perp[1] * offset
+    ax.plot([ox, ox + dx], [oy, oy + dy], color="#2d6a3a", alpha=0.18, linewidth=0.6)
+ax.set_xlim(0, W); ax.set_ylim(H, 0)
+fig.savefig(OUT / "bg_scene3.png", bbox_inches="tight", pad_inches=0, facecolor=PAPER, dpi=120)
+plt.close(fig)
+
+# === シーン 4：問い（σ）=== |v| < σ=2.49 の領域を破線等高線で囲む
+SIGMA = 2.49
+fig, ax = make_base()
+imshow_velocity(ax, alpha=0.4)
+H, W = v_mm.shape
+v_filled = np.where(np.isfinite(v_mm), v_mm, 0.0)
+ax.contour(np.abs(v_filled), levels=[SIGMA], colors=["#1a1a1a"],
+           linewidths=0.4, alpha=0.3, linestyles="dashed")
+ax.set_xlim(0, W); ax.set_ylim(H, 0)
+fig.savefig(OUT / "bg_scene4.png", bbox_inches="tight", pad_inches=0, facecolor=PAPER, dpi=120)
+plt.close(fig)
+
+# === タイムラプス：累積変位の時間変化（2024-05 → 2026-04）===
+TS = Path("/Users/kosuke/ai/earth-sensing-group/earth-sensing/"
+          "sar-amacho-vis/mintpy_v7/timeseries_ramp_demErr.h5")
+TL_OUT = OUT / "timelapse"; TL_OUT.mkdir(parents=True, exist_ok=True)
+
+with h5py.File(TS, "r") as f:
+    dates = [d.decode() for d in f["date"][:]]
+    ts = f["timeseries"][:]
+
+ts_mm = ts * 1000.0
+ts_mm = np.where(np.abs(ts_mm) < 1e-9, np.nan, ts_mm)
+TL_VLIM = 5.0                                       # ±5 mm（実値スケール）
+
+frames_meta = []
+for i, d in enumerate(dates):
+    fig, ax = make_base(figsize=(10, 7), dpi=110)
+    ax.imshow(ts_mm[i], cmap=CMAP, vmin=-TL_VLIM, vmax=TL_VLIM,
+              alpha=0.85, interpolation="nearest")
+    out_path = TL_OUT / f"tl_{i:02d}.png"
+    fig.savefig(out_path, bbox_inches="tight", pad_inches=0, facecolor=PAPER, dpi=110)
+    plt.close(fig)
+    frames_meta.append({"file": out_path.name, "date": f"{d[:4]}-{d[4:6]}-{d[6:]}"})
+
+import json
+with open(TL_OUT / "frames.json", "w") as f:
+    json.dump(frames_meta, f, indent=2, ensure_ascii=False)</script></pre>
+
+<h3>13.2 build_figs.py — Fact ブロック直下の図</h3>
+<p>シーン 1 の速度場マップ（±5 mm/yr 発散カラー）とシーン 4 のヒストグラム（±σ ライン）を、サイトの紙色パレットと完全一致させて SVG/PNG 出力。<code class="inline">SIGMA = 1.30</code> は <code class="inline">velocity_vert.h5</code> の std と一致（表示上の σ で、解析の σ_U=2.49 とは別物）。</p>
+
+<div class="codecap"><b>uchuu-haiku/build_figs.py</b>（全文）</div>
+<pre class="code"><script type="text/plain">"""amacho の Fact ブロック直下に置く図を生成する。
+
+- Scene 1: 速度場マップ（中ノ島、垂直成分、±5 mm/yr の発散カラー）
+- Scene 4: 速度値ヒストグラム（±σ ラインつき）
+データ元: sar-amacho-vis/decomposition/rereferenced/velocity_vert.h5
+"""
+from __future__ import annotations
+from pathlib import Path
+import h5py
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+
+ROOT = Path("/Users/kosuke/ai/earth-sensing-group/earth-sensing/uchuu-haiku")
+SAR = Path("/Users/kosuke/ai/earth-sensing-group/earth-sensing/sar-amacho-vis")
+OUT = ROOT / "amacho/assets/figs"
+OUT.mkdir(parents=True, exist_ok=True)
+
+# 視覚パレット（amacho/index.html と一致）
+BG, INK, INK_SOFT = "#fbf9f3", "#1a1a1a", "#555555"
+INK_FAINT, ACCENT, LINE = "#999999", "#2d6a3a", "#c9c2b3"
+SIGMA = 1.30  # velocity_vert.h5 の std と一致（mm/yr）
+
+mpl.rcParams.update({
+    "font.family": ["Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "DejaVu Serif", "serif"],
+    "font.size": 9, "axes.edgecolor": INK_SOFT, "axes.labelcolor": INK_SOFT,
+    "xtick.color": INK_SOFT, "ytick.color": INK_SOFT, "savefig.transparent": True,
+})
+
+# 速度データ（U 成分、m/yr -> mm/yr）
+with h5py.File(SAR / "decomposition/rereferenced/velocity_vert.h5", "r") as f:
+    vert_m = f["velocity"][:].astype("float32")
+vert_mm = vert_m * 1000.0
+finite = np.isfinite(vert_mm)
+v_clean = vert_mm[finite]
+print(f"vert mm/yr — n={v_clean.size}, median={np.median(v_clean):.3f}, std={v_clean.std():.3f}")
+
+# --- Scene 1: 速度場マップ（ほぼ全体ニュートラル）---
+diverge = LinearSegmentedColormap.from_list(
+    "amacho_diverge",
+    ["#5a7fa8", "#cfd5db", BG, "#dcc8b8", "#a85a4f"], N=256,
+)
+fig, ax = plt.subplots(figsize=(4.2, 4.0), dpi=140)
+fig.patch.set_alpha(0.0); ax.set_facecolor("none")
+masked = np.where(finite, vert_mm, np.nan)
+norm = TwoSlopeNorm(vmin=-5.0, vcenter=0.0, vmax=5.0)
+im = ax.imshow(masked, cmap=diverge, norm=norm, interpolation="bilinear")
+ax.set_xticks([]); ax.set_yticks([])
+for s in ax.spines.values():
+    s.set_visible(False)
+cax = fig.add_axes([0.20, 0.07, 0.60, 0.025])         # 極小カラーバー
+cb = plt.colorbar(im, cax=cax, orientation="horizontal", ticks=[-5, 0, 5])
+cb.outline.set_visible(False)
+cb.ax.tick_params(length=0, labelsize=8, colors=INK_SOFT)
+cb.ax.set_xticklabels(["−5", "0", "+5"])
+cb.ax.set_xlabel("mm／年", fontsize=8, color=INK_SOFT, labelpad=2)
+ax.set_position([0.04, 0.16, 0.92, 0.80])
+fig.savefig(OUT / "fig_scene1_velocity.svg", bbox_inches="tight", pad_inches=0.05, transparent=True)
+fig.savefig(OUT / "fig_scene1_velocity.png", bbox_inches="tight", pad_inches=0.05, transparent=True, dpi=180)
+plt.close(fig)
+
+# --- Scene 4: 速度ヒストグラム + ±σ ---
+fig, ax = plt.subplots(figsize=(4.2, 1.7), dpi=140)
+fig.patch.set_alpha(0.0); ax.set_facecolor("none")
+clip = (v_clean > -10) & (v_clean < 10)               # 表示 ±10 mm/yr
+ax.hist(v_clean[clip], bins=80, range=(-10, 10), color=INK, alpha=0.85, edgecolor="none")
+ymax = ax.get_ylim()[1]
+ax.axvline(0, color=ACCENT, linewidth=1.0, alpha=0.7)
+ax.axvline(-SIGMA, color=ACCENT, linewidth=0.9, linestyle=(0, (3, 3)), alpha=0.85)
+ax.axvline(+SIGMA, color=ACCENT, linewidth=0.9, linestyle=(0, (3, 3)), alpha=0.85)
+ax.text(SIGMA + 0.2, ymax * 0.92, f"+{SIGMA:.2f}", color=ACCENT, fontsize=8, ha="left", va="top")
+ax.text(-SIGMA - 0.2, ymax * 0.92, f"−{SIGMA:.2f}", color=ACCENT, fontsize=8, ha="right", va="top")
+ax.set_xlim(-10, 10); ax.set_xticks([-10, -5, 0, 5, 10])
+ax.set_xticklabels(["−10", "−5", "0", "+5", "+10"])
+ax.set_xlabel("mm／年", fontsize=9, color=INK_SOFT, labelpad=4)
+ax.set_yticks([])
+for spine in ("top", "right", "left"):
+    ax.spines[spine].set_visible(False)
+ax.spines["bottom"].set_color(INK_SOFT)
+ax.tick_params(axis="x", length=3, labelsize=8)
+fig.savefig(OUT / "fig_scene4_histogram.svg", bbox_inches="tight", pad_inches=0.1, transparent=True)
+fig.savefig(OUT / "fig_scene4_histogram.png", bbox_inches="tight", pad_inches=0.1, transparent=True, dpi=180)
+plt.close(fig)</script></pre>
+
+<p class="note">シーン 2（自転）とシーン 3（プレート）の Fact 図は純 SVG で別途生成され、build_figs.py では扱わない。build_figs は velocity_vert を直接読むため、SAR 側 venv（rasterio/h5py 入り）に依存する。</p>
+
+<h3>13.3 生成された可視化アウトプット</h3>
+<h4>Fact 図（4 シーン分・サイト本体に埋め込まれる SVG）</h4>
+<div class="figgrid">
+  <figure><img src="assets/figs/fig_scene1_velocity.svg" alt="scene1 velocity">
+    <figcaption><b>fig_scene1_velocity</b> — 中ノ島 U 速度場（±5 mm/yr 発散カラー）。紙色に溶ける＝不動。シーン1「不動」の図。</figcaption></figure>
+  <figure><img src="assets/figs/fig_scene4_histogram.svg" alt="scene4 histogram">
+    <figcaption><b>fig_scene4_histogram</b> — U 速度のヒストグラムと ±σ ライン。0 に集中する分布。シーン4「問い」の図。</figcaption></figure>
+  <figure><img src="assets/figs/fig_scene2_rotation.svg" alt="scene2 rotation">
+    <figcaption><b>fig_scene2_rotation</b> — 自転（東進）の純 SVG 図。シーン2「しかし」。</figcaption></figure>
+  <figure><img src="assets/figs/fig_scene3_plate.svg" alt="scene3 plate">
+    <figcaption><b>fig_scene3_plate</b> — プレート ENE 流動の純 SVG 図。シーン3「漂流」。</figcaption></figure>
+</div>
+
+<h4>シーン背景（velocity overlay 焼き込み）</h4>
+<div class="figgrid g3">
+  <figure><img src="assets/bg_scene1.webp" alt="bg1"><figcaption><b>bg_scene1</b> 不動</figcaption></figure>
+  <figure><img src="assets/bg_scene2.webp" alt="bg2"><figcaption><b>bg_scene2</b> 自転 streak</figcaption></figure>
+  <figure><img src="assets/bg_scene3.webp" alt="bg3"><figcaption><b>bg_scene3</b> プレート矢印</figcaption></figure>
+  <figure><img src="assets/bg_scene4.webp" alt="bg4"><figcaption><b>bg_scene4</b> σ 等高線</figcaption></figure>
+</div>
+
+<h4>タイムラプス（累積変位 2024-05 → 2026-04, 10 フレーム）</h4>
+<p><code class="inline">timeseries_ramp_demErr.h5</code> の各エポックを ±5 mm スケールで描いた連番。サイトでは自動再生される。</p>
+<div class="gallery">
+  <figure><img src="assets/timelapse/tl_00.webp" alt="tl00"><figcaption>frame 00</figcaption></figure>
+  <figure><img src="assets/timelapse/tl_02.webp" alt="tl02"><figcaption>frame 02</figcaption></figure>
+  <figure><img src="assets/timelapse/tl_04.webp" alt="tl04"><figcaption>frame 04</figcaption></figure>
+  <figure><img src="assets/timelapse/tl_06.webp" alt="tl06"><figcaption>frame 06</figcaption></figure>
+  <figure><img src="assets/timelapse/tl_08.webp" alt="tl08"><figcaption>frame 08</figcaption></figure>
+  <figure><img src="assets/timelapse/tl_09.webp" alt="tl09"><figcaption>frame 09</figcaption></figure>
+</div>
+
+<!-- ============ 14 ============ -->
+<h2 id="s14"><span class="n">14</span>限界・残課題・次の手</h2>
+<div class="grid2">
+  <div class="card"><h4>限界</h4><ul>
+    <li>N（南北）成分は極軌道ゆえ原理的に解けない</li>
+    <li>単一参照点依存 — 岩盤の“絶対静止”は GNSS で未検証（~1 mm/yr 不確実性）</li>
+    <li>asc/desc の観測期間ずれ — 連立は定常速度を仮定</li>
+    <li>大気残差が σ_U=2.49 の支配要因の一つ（GACOS 未適用）</li>
+    <li>北東沿岸の 2π unwrap 誤差は個別 ifgram 未確認</li>
+  </ul></div>
+  <div class="card"><h4>次の手</h4><ul>
+    <li>GEONET（西ノ島・五箇）GNSS と照合し絶対化を検証</li>
+    <li>知夫里島 SW 隆起 — 温泉湧出・地下水観測井と重ねて原因特定</li>
+    <li>線形 deramp → 二次曲面 deramp で残差大気除去</li>
+    <li>季節項（sin/cos）入りの線形+周期モデル fit</li>
+    <li>L-band ALOS-2 PALSAR-2 で C-band を補完（植生透過）</li>
+    <li>v8 PS-InSAR（StaMPS）で構造物単位 mm 級</li>
+  </ul></div>
+</div>
+
+<!-- ============ 15 ============ -->
+<h2 id="s15"><span class="n">15</span>成果物インベントリ</h2>
+<div class="codecap">SAR 解析（sar-amacho-vis）の最終成果</div>
+<pre class="code"><script type="text/plain">sar-amacho-vis/
+├ mintpy/                          # v6' (descending p90, 夏季除外, 42 pairs)
+│  ├ velocity.h5                   #   LOS 速度 + std
+│  └ inputs/geometryGeo.h5         #   incidence/azimuth（分解の G 行列源）
+├ mintpy_v7/                       # v7 (ascending p83, 23 pairs)
+│  ├ velocity.h5
+│  └ timeseries_ramp_demErr.h5     #   累積変位（タイムラプス源）
+└ decomposition/
+   ├ pick_reference.py             #   岩盤参照点の自動抽出
+   ├ rereference_and_decomp.py     #   再参照 + 分解の実行
+   ├ top10_ref_candidates.csv      #   参照点候補 10
+   └ rereferenced/                 # ★ 最終版（岩盤参照）
+      ├ velocity_vert.h5           #   U  σ=2.49 mm/yr  ← 可視化の主入力
+      ├ velocity_horz.h5           #   EW σ=2.82 mm/yr
+      ├ v6prime_desc_velocity.h5   #   LOS desc, bedrock ref
+      └ v7_asc_velocity.h5         #   LOS asc, bedrock ref</script></pre>
+
+<div class="codecap">可視化（uchuu-haiku）の成果</div>
+<pre class="code"><script type="text/plain">uchuu-haiku/
+├ build_amacho_assets.py           # 背景4枚 + タイムラプス10枚 を生成
+├ build_figs.py                    # Fact図（速度場マップ・ヒストグラム）
+└ amacho/
+   ├ index.html                    # 「不易」4シーンの俳句サイト本体
+   └ assets/
+      ├ bg_scene{1..4}.png         # シーン背景（velocity overlay）
+      ├ figs/fig_scene1_velocity.* # 速度場マップ SVG/PNG
+      ├ figs/fig_scene4_histogram.*# ±σ ヒストグラム
+      └ timelapse/tl_{00..09}.webp # 累積変位タイムラプス + frames.json</script></pre>
+
+<p class="note">参照: <code class="inline">sar-amacho-vis/findings_amacho_20260505.md</code>（判明事実）, <code class="inline">methodology_report_20260505.md</code>（手法詳細・全 1498 行）, <code class="inline">contribution_analysis_20260505.md</code>（各施策の効果量）, <code class="inline">uchuu-haiku/CONCEPT.md</code>（詩・台本との対応）。</p>
+
+<!-- ============ 16 ============ -->
+<h2 id="s16"><span class="n">16</span>周辺で試した SAR プロダクト群（補助実験）</h2>
+<p>変動解析（SBAS）が主軸だが、同じ Sentinel-1 アーカイブから他の SAR プロダクトも一通り試している（<code class="inline">sar_methods_roadmap.md</code>）。海士町という素材で「C-band SAR で何が見えるか」を棚卸しした実験群。本解析の直接の結論には使っていないが、出力はすべて以下に掲載する。</p>
+
+<h4>後方散乱（backscatter）— 土地被覆・経年トレンド</h4>
+<div class="gallery">
+  <figure class="dark"><img src="assets/sar/aux_backscatter_mean.png" alt="mean amp"><figcaption><b>mean_amp_db</b>平均後方散乱</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_backscatter_std.png" alt="std amp"><figcaption><b>std_amp_db</b>時間ばらつき</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_backscatter_trend.png" alt="trend"><figcaption><b>trend_amp_dbyr</b>経年トレンド</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_backscatter_class.png" alt="classification"><figcaption><b>classification</b>後方散乱分類</figcaption></figure>
+</div>
+
+<h4>コヒーレンス季節性 / CCD（変化検出）</h4>
+<div class="gallery">
+  <figure class="dark"><img src="assets/sar/aux_coh_monthly.png" alt="monthly coh"><figcaption><b>monthly_coh_grid</b>月別コヒーレンス</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_coh_seasonal.png" alt="seasonal amp"><figcaption><b>seasonal_amplitude</b>季節振幅</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_ccd_timeline.png" alt="ccd timeline"><figcaption><b>ccd coherence_timeline</b>変化検出</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_dinsar_events.png" alt="dinsar events"><figcaption><b>dinsar cluster_top_events</b>イベント検出</figcaption></figure>
+</div>
+
+<h4>大気補正（GACOS 検討）/ PS-like / despeckle / RTC</h4>
+<div class="gallery">
+  <figure class="dark"><img src="assets/sar/aux_gacos_compare.png" alt="gacos compare"><figcaption><b>gacos comparison</b>大気補正比較</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_gacos_hist.png" alt="gacos hist"><figcaption><b>velocityStd_hist</b>σ ヒストグラム</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_pslike_vel.png" alt="ps-like"><figcaption><b>ps_like_velocity</b>PS 風速度場</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_despeckle.png" alt="despeckle"><figcaption><b>lee_compare</b>スペックル除去</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_rtc.png" alt="rtc"><figcaption><b>rtc_panels</b>地形補正 γ0</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_multirgb.png" alt="multi rgb"><figcaption><b>seasonal_rgb</b>多時期 RGB</figcaption></figure>
+</div>
+
+<h4>偏波（Pauli/dual-pol）/ 土壌水分 / 船舶検出 / 海岸線</h4>
+<div class="gallery">
+  <figure class="dark"><img src="assets/sar/aux_pauli_rgb.png" alt="pauli rgb"><figcaption><b>pauli false_color_rgb</b>偏波合成</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_pauli_decomp.png" alt="pauli decomp"><figcaption><b>dualpol_decomposition</b>偏波分解</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_sm_anomaly.png" alt="sm anomaly"><figcaption><b>sm_anomaly_extremes</b>土壌水分異常</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_sm_rain.png" alt="sm rain"><figcaption><b>sm_v2 with_rain</b>降雨との相関</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_ship_density.png" alt="ship density"><figcaption><b>ship_density</b>CFAR 船舶密度</figcaption></figure>
+  <figure class="dark"><img src="assets/sar/aux_shoreline.png" alt="shoreline"><figcaption><b>shoreline_overlay</b>海岸線抽出</figcaption></figure>
+</div>
+
+<div class="footer">
+  海士町 SAR 解析 技術解説 — earth-sensing / sar-amacho-vis × uchuu-haiku<br>
+  本ドキュメントは解析レポート群（2026-05-05 版）と可視化スクリプトから再構成した、エンジニア向けの技術サマリです。数値・コードは一次資料に準拠。
+</div>
+
+</div>
+
+<script>
+  // 生コードを textContent 経由で安全に描画（手動エスケープ不要）
+  document.querySelectorAll('pre.code').forEach(function (pre) {
+    var s = pre.querySelector('script');
+    if (!s) return;
+    var raw = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+    var code = document.createElement('code');
+    code.textContent = raw;
+    pre.innerHTML = '';
+    pre.appendChild(code);
+  });
+</script>
+</body>
+</html>

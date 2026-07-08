@@ -14,233 +14,433 @@
     --paper: #fbf9f3;
   }
   * { box-sizing: border-box; }
-  body {
+  html, body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
     font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
     line-height: 1.7;
+    overflow-x: hidden;
   }
   header {
     text-align: center;
-    padding: 64px 24px 32px;
+    padding: 40px 24px 20px;
     border-bottom: 1px solid var(--line);
   }
   header h1 {
     font-size: 28px;
     margin: 0 0 8px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.3em;
   }
   header .sub {
     color: var(--ink-soft);
     font-size: 13px;
+    letter-spacing: 0.1em;
   }
   header .source {
     color: var(--ink-soft);
     font-size: 11px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
-  main {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 32px 16px 96px;
+  header .hint {
+    margin-top: 14px;
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    opacity: 0.7;
   }
+
+  /* 横スクロール絵巻：時間軸＝左→右（2019→2025）。各カード内部は縦書き右→左。 */
+  main.scroll {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-snap-stop: always;
+    height: calc(100dvh - 200px);
+    min-height: 620px;
+    padding: 24px 16px;
+    gap: 24px;
+    scroll-padding: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  main.scroll::-webkit-scrollbar { height: 6px; }
+  main.scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
   .card {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
+    flex: 0 0 auto;
+    width: min(880px, 92vw);
+    height: 100%;
+    scroll-snap-align: center;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 4px;
-    margin: 32px 0;
-    padding: 32px;
+    padding: 28px 32px 22px;
     position: relative;
-  }
-  @media (max-width: 760px) {
-    .card { grid-template-columns: 1fr; padding: 24px; }
-    .verse { font-size: 24px; }
-    /* 1列モードで .num が画像に被らないよう、画像の上に十分な余白 */
-    .image { margin-top: 8px; }
-    .num { top: 8px; right: 12px; background: rgba(251,249,243,0.85); padding: 2px 6px; border-radius: 2px; }
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    grid-template-rows: 1fr auto;
+    gap: 18px 28px;
   }
   .num {
     position: absolute;
-    top: 12px;
-    right: 16px;
+    top: 14px;
+    right: 18px;
     font-family: "JetBrains Mono", monospace;
     font-size: 11px;
     color: var(--ink-soft);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.15em;
+    z-index: 2;
   }
-  .image img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border: 1px solid var(--line);
-  }
-  .meta { display: flex; flex-direction: column; justify-content: center; }
   .role {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    color: var(--green);
     display: flex;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 16px;
-    color: var(--green);
+    z-index: 2;
   }
-  .role-jp { font-size: 16px; letter-spacing: 0.2em; }
-  .form {
+  .role-jp { font-size: 14px; letter-spacing: 0.2em; }
+  .role .form {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 10px;
     color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .image {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border: 1px solid var(--line);
+  }
+
+  /* 句エリア：縦書き、yomi（左）+ verse（右）の二列 */
+  .poem {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 24px;
+    display: flex;
+    flex-direction: row-reverse;  /* verse 右、yomi 左 */
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 20px;
+    overflow: hidden;
+    padding: 4px 8px 4px 0;
   }
   .verse {
-    font-size: 28px;
-    line-height: 1.9;
-    margin: 8px 0 12px;
-    letter-spacing: 0.05em;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: clamp(22px, 2.6vw, 30px);
+    line-height: 2.1;
+    letter-spacing: 0.08em;
     color: var(--ink);
+    flex: 0 0 auto;
+    /* 共通 SVG 墨フィルタを verse 全体に：滲み感のある縁。 */
+    filter: url(#ink-bleed);
+  }
+  .verse .ch {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(7px);
+    transform: translate(0, 0.25em);
+    transition:
+      opacity 1.6s ease-out,
+      filter 1.8s ease-out,
+      transform 1.6s ease-out;
+    transition-delay: calc(var(--i, 0) * 0.16s);
+  }
+  .card.in-view .verse .ch {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(0, 0);
   }
   .yomi {
-    font-size: 12px;
+    writing-mode: vertical-rl;
+    font-size: 11px;
     color: var(--ink-soft);
-    letter-spacing: 0.1em;
-    margin-bottom: 24px;
+    letter-spacing: 0.3em;
+    line-height: 2;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    opacity: 0;
+    transition: opacity 1.4s ease-out 1.4s;
   }
+  .card.in-view .yomi { opacity: 0.85; }
+
   .footnote {
+    grid-column: 1 / -1;
+    grid-row: 2;
     border-top: 1px dashed var(--line);
-    padding-top: 12px;
+    padding-top: 10px;
     font-size: 12px;
     color: var(--ink-soft);
-    line-height: 1.6;
+    line-height: 1.55;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    align-items: baseline;
   }
+  .footnote > div { flex: 0 0 auto; }
   .footnote .lab {
     display: inline-block;
-    width: 48px;
+    width: 36px;
     color: var(--green);
   }
   .footnote .note {
-    margin-top: 8px;
+    flex: 1 1 100%;
+    margin-top: 4px;
     color: var(--ink);
-    font-size: 13px;
+    font-size: 12px;
   }
+
   footer {
     text-align: center;
-    padding: 32px 16px 64px;
+    padding: 28px 16px 56px;
     color: var(--ink-soft);
     font-size: 12px;
     border-top: 1px solid var(--line);
   }
+
+  /* スマホ：横スクロールをやめて縦積みに。各カード内は縦書き継続。 */
+  @media (max-width: 760px) {
+    main.scroll {
+      height: auto;
+      min-height: 0;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: visible;
+      scroll-snap-type: none;
+      gap: 16px;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      height: auto;
+      grid-template-columns: 1fr;
+      grid-template-rows: 44vh auto auto;
+      gap: 16px 0;
+      padding: 24px 18px 18px;
+    }
+    .image { grid-row: 1; margin-top: 24px; }
+    .poem {
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 0;
+      min-height: 260px;
+      max-height: 60vh;
+      padding: 4px 0;
+    }
+    .footnote { grid-row: 3; }
+    .verse { font-size: 24px; line-height: 2; letter-spacing: 0.06em; }
+    .role { position: static; margin-bottom: 4px; }
+    .num { background: rgba(251,249,243,0.9); padding: 2px 6px; border-radius: 2px; }
+    header h1 { font-size: 22px; letter-spacing: 0.25em; }
+    header .hint { display: none; }  /* スマホでは縦スクロールに戻るので案内不要 */
+  }
+
+  /* OS の「視差効果を減らす」設定では、滲みを抑え即時表示に近づける */
+  @media (prefers-reduced-motion: reduce) {
+    .verse .ch {
+      transition-duration: 0.3s !important;
+      transition-delay: 0s !important;
+      filter: none;
+    }
+    .verse { filter: none; }
+    .yomi { transition-duration: 0.3s !important; transition-delay: 0s !important; }
+  }
 </style>
 </head>
 <body>
+
+<!-- 共通 SVG 墨フィルタ：feTurbulence + feDisplacementMap で縁が微かに滲む。 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink-bleed" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2"/>
+    </filter>
+  </defs>
+</svg>
+
 <header>
   <h1>宇宙連句</h1>
   <div class="sub">Sei Galuh 油やしの七年（2019 — 2025）</div>
   <div class="source">Sei Galuh, Riau, Sumatra (約 0.6°N, 101.4°E) ／ Sentinel-2 L2A (Microsoft Planetary Computer) / NDVI from B04, B08</div>
+  <div class="hint">→ 横にスクロール（巻物）</div>
 </header>
-<main>
-  <article class="card">
+
+<main class="scroll" id="scroll">
+<article class="card" data-idx="1">
       <div class="num">01 / 07</div>
-      <div class="image"><img src="panels/ndvi_2019_0901.png" alt="NDVI 2019-09-01"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">発句</span><span class="form">5-7-5</span></div>
-        <div class="verse">初秋や<br>棕櫚の整列<br>蛇行川</div>
-        <div class="yomi">はつあきや　しゅろのせいれつ　じゃこうがわ</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2019-09-01（雲 3.3%）</div>
-          <div><span class="lab">NDVI</span>median 0.787 ／ p10 0.62 ／ p90 0.842</div>
-          <div><span class="lab">季語</span>初秋</div>
-          <div class="note">整然と並ぶ油やしの区画と、蛇行する川。最初の観測。NDVI 0.787。</div>
-        </div>
+      <div class="role"><span class="role-jp">発句</span><span class="form">5-7-5</span></div>
+      <div class="image"><img src="panels/ndvi_2019_0901.png" alt="NDVI 2019-09-01" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">初</span><span class="ch" style="--i:1">秋</span><span class="ch" style="--i:2">や</span><br><span class="ch" style="--i:3">棕</span><span class="ch" style="--i:4">櫚</span><span class="ch" style="--i:5">の</span><span class="ch" style="--i:6">整</span><span class="ch" style="--i:7">列</span><br><span class="ch" style="--i:8">蛇</span><span class="ch" style="--i:9">行</span><span class="ch" style="--i:10">川</span></div>
+        <div class="yomi" aria-hidden="true">はつあきや<br>しゅろのせいれつ<br>じゃこうがわ</div>
       </div>
-    </article><article class="card">
+      <div class="footnote">
+        <div><span class="lab">観測</span>2019-09-01（雲 3.3%）</div>
+        <div><span class="lab">NDVI</span>median 0.787 ／ p10 0.62 ／ p90 0.842</div>
+        <div><span class="lab">季語</span>初秋</div>
+        <div class="note">整然と並ぶ油やしの区画と、蛇行する川。最初の観測。NDVI 0.787。</div>
+      </div>
+    </article><article class="card" data-idx="2">
       <div class="num">02 / 07</div>
-      <div class="image"><img src="panels/ndvi_2020_0413.png" alt="NDVI 2020-04-13"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">脇句</span><span class="form">7-7</span></div>
-        <div class="verse">春雨抜けて<br>緑の津波</div>
-        <div class="yomi">はるさめぬけて　みどりのつなみ</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2020-04-13（雲 4.3%）</div>
-          <div><span class="lab">NDVI</span>median 0.853 ／ p10 0.715 ／ p90 0.891</div>
-          <div><span class="lab">季語</span>春雨</div>
-          <div class="note">雨季が抜け、林冠が爆ぜる。NDVI 中央値 0.853 — シリーズ最大。</div>
-        </div>
+      <div class="role"><span class="role-jp">脇句</span><span class="form">7-7</span></div>
+      <div class="image"><img src="panels/ndvi_2020_0413.png" alt="NDVI 2020-04-13" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">春</span><span class="ch" style="--i:1">雨</span><span class="ch" style="--i:2">抜</span><span class="ch" style="--i:3">け</span><span class="ch" style="--i:4">て</span><br><span class="ch" style="--i:5">緑</span><span class="ch" style="--i:6">の</span><span class="ch" style="--i:7">津</span><span class="ch" style="--i:8">波</span></div>
+        <div class="yomi" aria-hidden="true">はるさめぬけて<br>みどりのつなみ</div>
       </div>
-    </article><article class="card">
+      <div class="footnote">
+        <div><span class="lab">観測</span>2020-04-13（雲 4.3%）</div>
+        <div><span class="lab">NDVI</span>median 0.853 ／ p10 0.715 ／ p90 0.891</div>
+        <div><span class="lab">季語</span>春雨</div>
+        <div class="note">雨季が抜け、林冠が爆ぜる。NDVI 中央値 0.853 — シリーズ最大。</div>
+      </div>
+    </article><article class="card" data-idx="3">
       <div class="num">03 / 07</div>
-      <div class="image"><img src="panels/ndvi_2021_0617.png" alt="NDVI 2021-06-17"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">第三</span><span class="form">5-7-5</span></div>
-        <div class="verse">夏来たる<br>棕櫚の若葉の<br>光りいて</div>
-        <div class="yomi">なつきたる　しゅろのわかばの　ひかりいて</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2021-06-17（雲 1.7%）</div>
-          <div><span class="lab">NDVI</span>median 0.846 ／ p10 0.727 ／ p90 0.882</div>
-          <div><span class="lab">季語</span>夏来る</div>
-          <div class="note">東縁に黄の縞 — 新植列の若葉が光る。て止めで次へ繋ぐ。</div>
-        </div>
+      <div class="role"><span class="role-jp">第三</span><span class="form">5-7-5</span></div>
+      <div class="image"><img src="panels/ndvi_2021_0617.png" alt="NDVI 2021-06-17" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">夏</span><span class="ch" style="--i:1">来</span><span class="ch" style="--i:2">た</span><span class="ch" style="--i:3">る</span><br><span class="ch" style="--i:4">棕</span><span class="ch" style="--i:5">櫚</span><span class="ch" style="--i:6">の</span><span class="ch" style="--i:7">若</span><span class="ch" style="--i:8">葉</span><span class="ch" style="--i:9">の</span><br><span class="ch" style="--i:10">光</span><span class="ch" style="--i:11">り</span><span class="ch" style="--i:12">い</span><span class="ch" style="--i:13">て</span></div>
+        <div class="yomi" aria-hidden="true">なつきたる<br>しゅろのわかばの<br>ひかりいて</div>
       </div>
-    </article><article class="card">
+      <div class="footnote">
+        <div><span class="lab">観測</span>2021-06-17（雲 1.7%）</div>
+        <div><span class="lab">NDVI</span>median 0.846 ／ p10 0.727 ／ p90 0.882</div>
+        <div><span class="lab">季語</span>夏来る</div>
+        <div class="note">東縁に黄の縞 — 新植列の若葉が光る。て止めで次へ繋ぐ。</div>
+      </div>
+    </article><article class="card" data-idx="4">
       <div class="num">04 / 07</div>
-      <div class="image"><img src="panels/ndvi_2022_0513.png" alt="NDVI 2022-05-13"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">四句目</span><span class="form">7-7</span></div>
-        <div class="verse">白雲ぽつり<br>緑の上に</div>
-        <div class="yomi">しらくもぽつり　みどりのうえに</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2022-05-13（雲 6.6%）</div>
-          <div><span class="lab">NDVI</span>median 0.832 ／ p10 0.632 ／ p90 0.875</div>
-          <div><span class="lab">季語</span>白雲</div>
-          <div class="note">雲量 6.6%、樹海の上に白く点る。地は静か。</div>
-        </div>
+      <div class="role"><span class="role-jp">四句目</span><span class="form">7-7</span></div>
+      <div class="image"><img src="panels/ndvi_2022_0513.png" alt="NDVI 2022-05-13" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">白</span><span class="ch" style="--i:1">雲</span><span class="ch" style="--i:2">ぽ</span><span class="ch" style="--i:3">つ</span><span class="ch" style="--i:4">り</span><br><span class="ch" style="--i:5">緑</span><span class="ch" style="--i:6">の</span><span class="ch" style="--i:7">上</span><span class="ch" style="--i:8">に</span></div>
+        <div class="yomi" aria-hidden="true">しらくもぽつり<br>みどりのうえに</div>
       </div>
-    </article><article class="card">
+      <div class="footnote">
+        <div><span class="lab">観測</span>2022-05-13（雲 6.6%）</div>
+        <div><span class="lab">NDVI</span>median 0.832 ／ p10 0.632 ／ p90 0.875</div>
+        <div><span class="lab">季語</span>白雲</div>
+        <div class="note">雲量 6.6%、樹海の上に白く点る。地は静か。</div>
+      </div>
+    </article><article class="card" data-idx="5">
       <div class="num">05 / 07</div>
-      <div class="image"><img src="panels/ndvi_2023_0413.png" alt="NDVI 2023-04-13"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">五句目</span><span class="form">5-7-5</span></div>
-        <div class="verse">春病みて<br>棕櫚の梢に<br>黄の翳り</div>
-        <div class="yomi">はるやみて　しゅろのこずえに　きのかげり</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2023-04-13（雲 2.9%）</div>
-          <div><span class="lab">NDVI</span>median 0.782 ／ p10 0.639 ／ p90 0.824</div>
-          <div><span class="lab">季語</span>春深し</div>
-          <div class="note">NDVI 0.782 — シリーズ最低。Ganoderma BSR の影が脳裏をよぎる。</div>
-        </div>
+      <div class="role"><span class="role-jp">五句目</span><span class="form">5-7-5</span></div>
+      <div class="image"><img src="panels/ndvi_2023_0413.png" alt="NDVI 2023-04-13" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">春</span><span class="ch" style="--i:1">病</span><span class="ch" style="--i:2">み</span><span class="ch" style="--i:3">て</span><br><span class="ch" style="--i:4">棕</span><span class="ch" style="--i:5">櫚</span><span class="ch" style="--i:6">の</span><span class="ch" style="--i:7">梢</span><span class="ch" style="--i:8">に</span><br><span class="ch" style="--i:9">黄</span><span class="ch" style="--i:10">の</span><span class="ch" style="--i:11">翳</span><span class="ch" style="--i:12">り</span></div>
+        <div class="yomi" aria-hidden="true">はるやみて<br>しゅろのこずえに<br>きのかげり</div>
       </div>
-    </article><article class="card">
+      <div class="footnote">
+        <div><span class="lab">観測</span>2023-04-13（雲 2.9%）</div>
+        <div><span class="lab">NDVI</span>median 0.782 ／ p10 0.639 ／ p90 0.824</div>
+        <div><span class="lab">季語</span>春深し</div>
+        <div class="note">NDVI 0.782 — シリーズ最低。Ganoderma BSR の影が脳裏をよぎる。</div>
+      </div>
+    </article><article class="card" data-idx="6">
       <div class="num">06 / 07</div>
-      <div class="image"><img src="panels/ndvi_2024_0711.png" alt="NDVI 2024-07-11"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">六句目</span><span class="form">7-7</span></div>
-        <div class="verse">目覚めて深し<br>緑の鼓動</div>
-        <div class="yomi">めざめてふかし　みどりのこどう</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2024-07-11（雲 12.1%）</div>
-          <div><span class="lab">NDVI</span>median 0.844 ／ p10 0.71 ／ p90 0.879</div>
-          <div><span class="lab">季語</span>（無季・人事）</div>
-          <div class="note">NDVI 0.844 へ回復。林冠は深く、均質な海となる。</div>
-        </div>
+      <div class="role"><span class="role-jp">六句目</span><span class="form">7-7</span></div>
+      <div class="image"><img src="panels/ndvi_2024_0711.png" alt="NDVI 2024-07-11" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">目</span><span class="ch" style="--i:1">覚</span><span class="ch" style="--i:2">め</span><span class="ch" style="--i:3">て</span><span class="ch" style="--i:4">深</span><span class="ch" style="--i:5">し</span><br><span class="ch" style="--i:6">緑</span><span class="ch" style="--i:7">の</span><span class="ch" style="--i:8">鼓</span><span class="ch" style="--i:9">動</span></div>
+        <div class="yomi" aria-hidden="true">めざめてふかし<br>みどりのこどう</div>
       </div>
-    </article><article class="card">
+      <div class="footnote">
+        <div><span class="lab">観測</span>2024-07-11（雲 12.1%）</div>
+        <div><span class="lab">NDVI</span>median 0.844 ／ p10 0.71 ／ p90 0.879</div>
+        <div><span class="lab">季語</span>（無季・人事）</div>
+        <div class="note">NDVI 0.844 へ回復。林冠は深く、均質な海となる。</div>
+      </div>
+    </article><article class="card" data-idx="7">
       <div class="num">07 / 07</div>
-      <div class="image"><img src="panels/ndvi_2025_0716.png" alt="NDVI 2025-07-16"></div>
-      <div class="meta">
-        <div class="role"><span class="role-jp">挙句</span><span class="form">7-7</span></div>
-        <div class="verse">雲またひとつ<br>緑をなでて</div>
-        <div class="yomi">くもまたひとつ　みどりをなでて</div>
-        <div class="footnote">
-          <div><span class="lab">観測</span>2025-07-16（雲 6.8%）</div>
-          <div><span class="lab">NDVI</span>median 0.816 ／ p10 0.663 ／ p90 0.863</div>
-          <div><span class="lab">季語</span>雲</div>
-          <div class="note">また夏。雲が緑をなで、地球は巡る。挙句として軽く結ぶ。</div>
-        </div>
+      <div class="role"><span class="role-jp">挙句</span><span class="form">7-7</span></div>
+      <div class="image"><img src="panels/ndvi_2025_0716.png" alt="NDVI 2025-07-16" loading="lazy"></div>
+      <div class="poem">
+        <div class="verse" lang="ja"><span class="ch" style="--i:0">雲</span><span class="ch" style="--i:1">ま</span><span class="ch" style="--i:2">た</span><span class="ch" style="--i:3">ひ</span><span class="ch" style="--i:4">と</span><span class="ch" style="--i:5">つ</span><br><span class="ch" style="--i:6">緑</span><span class="ch" style="--i:7">を</span><span class="ch" style="--i:8">な</span><span class="ch" style="--i:9">で</span><span class="ch" style="--i:10">て</span></div>
+        <div class="yomi" aria-hidden="true">くもまたひとつ<br>みどりをなでて</div>
+      </div>
+      <div class="footnote">
+        <div><span class="lab">観測</span>2025-07-16（雲 6.8%）</div>
+        <div><span class="lab">NDVI</span>median 0.816 ／ p10 0.663 ／ p90 0.863</div>
+        <div><span class="lab">季語</span>雲</div>
+        <div class="note">また夏。雲が緑をなで、地球は巡る。挙句として軽く結ぶ。</div>
       </div>
     </article>
 </main>
+
 <footer>
   地球の観測日が季を決める。AI が衛星画像を見て詠む、歌仙ミニ。<br>
   uchuu-haiku PoC ／ Earth Sensing Group ／ 2026
 </footer>
+
+<script>
+(function() {
+  const scroll = document.getElementById('scroll');
+  if (!scroll) return;
+  const cards = scroll.querySelectorAll('.card');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // マウスホイールを横スクロールに変換（横レイアウト時、かつ余地がある間のみ）。
+  // 端まで来たら preventDefault しないので、ページの縦スクロールに自然に渡る。
+  scroll.addEventListener('wheel', (e) => {
+    if (getComputedStyle(scroll).flexDirection !== 'row') return;  // 縦積みなら何もしない
+    if (e.deltaY === 0) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;  // すでに横ホイール
+    const max = scroll.scrollWidth - scroll.clientWidth;
+    const cur = scroll.scrollLeft;
+    const goingRight = e.deltaY > 0;
+    const canScrollMore =
+      (goingRight && cur < max - 1) || (!goingRight && cur > 1);
+    if (!canScrollMore) return;
+    e.preventDefault();
+    scroll.scrollLeft += e.deltaY;
+  }, { passive: false });
+
+  // IntersectionObserver：カードがビューに入ったら .in-view を付けて文字が滲み出る。
+  // 一度発火したら維持（外れても文字は出したまま、再入時のチカチカを防ぐ）。
+  const isHorizontal = () => getComputedStyle(scroll).flexDirection === 'row';
+  let io;
+  function observe() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) en.target.classList.add('in-view');
+      });
+    }, {
+      root: isHorizontal() ? scroll : null,
+      threshold: isHorizontal() ? 0.5 : 0.3,
+    });
+    cards.forEach(c => io.observe(c));
+  }
+  observe();
+
+  // ビューポートが横↔縦を切り替わったら IO を貼り直す。
+  const mq = matchMedia('(max-width: 760px)');
+  if (mq.addEventListener) mq.addEventListener('change', observe);
+
+  // 縮約モードでは初期表示で全カードに in-view を付与（タイミング演出を抑える）。
+  if (reduced) cards.forEach(c => c.classList.add('in-view'));
+})();
+</script>
+
 </body>
 </html>
