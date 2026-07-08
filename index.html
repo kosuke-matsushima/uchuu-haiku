@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>宇宙連句 — 不易流行 二部作 | Uchuu-Haiku</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="衛星データによる二部作。第一部「流行」はSentinel-2 NDVI時系列の連句、第二部「不易」はSentinel-1 InSAR速度場の詩的スクロール。Satellite-data diptych: change and stillness, observed and versed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="宇宙連句 — 不易流行 二部作">
+<meta property="og:description" content="衛星データによる二部作。変化を詠む詩（NDVI）と、不動を詠む詩（InSAR）。Earth Sensing Technologies.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="宇宙連句 — 不易流行 二部作">
+<meta name="twitter:description" content="衛星データによる二部作。変化を詠む詩（NDVI）と、不動を詠む詩（InSAR）。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cg transform='translate(256,256)' fill='none' stroke='%23143d5c' stroke-linecap='round'%3E%3Ccircle r='26' fill='%23143d5c' stroke='none'/%3E%3Ccircle r='56' stroke-width='16' stroke-dasharray='310 42' transform='rotate(-30)'/%3E%3Ccircle r='90' stroke-width='14' opacity='.65' stroke-dasharray='498 67' transform='rotate(150)'/%3E%3Ccircle r='124' stroke-width='12' opacity='.35' stroke-dasharray='686 93' transform='rotate(-30)'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #55555f;
+    --ink-faint: #94949e;
+    --blue: #143d5c;
+    --blue-light: #1e6a95;
+    --line: #e2e2e6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    line-height: 1.9;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    text-align: center;
+    padding: 88px 24px 56px;
+  }
+  .eyebrow {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--blue-light);
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .hero .en {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+
+  section { padding: 0 24px 72px; }
+  section h2 {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--blue-light);
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    text-align: center;
+    margin: 0 0 28px;
+  }
+
+  /* 事実 → ポエティックの順で並べる */
+  .statement {
+    max-width: 620px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .fact {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+  }
+  .fact .en {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    letter-spacing: 0.02em;
+    color: var(--ink-faint);
+    line-height: 1.7;
+  }
+  .poetic {
+    font-size: 17px;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+  .poetic .en {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+
+  /* 二部作カード */
+  .parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .part-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .part-card:hover {
+    box-shadow: 0 12px 32px rgba(20,61,92,0.12);
+    transform: translateY(-2px);
+  }
+  .part-thumb {
+    aspect-ratio: 4 / 3;
+    background-size: cover;
+    background-position: center;
+  }
+  .part-thumb.part1 { background-image: url('panels/ndvi_2025_0716.png'); }
+  .part-thumb.part2 { background-image: url('amacho/assets/photos/dozen_panorama.webp'); }
+  .part-body { padding: 22px 22px 24px; }
+  .part-eyebrow {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--blue-light);
+    margin-bottom: 8px;
+  }
+  .part-title {
+    font-size: 22px;
+    letter-spacing: 0.2em;
+    margin-bottom: 6px;
+  }
+  .part-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .part-meta {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+  .part-arrow {
+    margin-top: 14px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--blue);
+  }
+
+  @media (max-width: 640px) {
+    .parts { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; letter-spacing: 0.2em; }
+    header.hero { padding: 64px 20px 40px; }
+  }
+
+  /* データ出典テーブル */
+  table.sources {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  table.sources th, table.sources td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.sources th {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+  table.sources td { color: var(--ink-soft); }
+
+  /* 跋（あとがき） */
+  .afterword {
+    text-align: center;
+    padding: 80px 24px;
+    border-top: 1px solid var(--line);
+    background: #fafafb;
+  }
+  .afterword .quote {
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 2.1;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .afterword .quote .en {
+    display: block;
+    margin-top: 20px;
+    font-size: 12px;
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    color: var(--ink-faint);
+    font-style: italic;
+    line-height: 1.8;
+  }
+
+  footer.site {
+    text-align: center;
+    padding: 48px 24px 56px;
+    border-top: 1px solid var(--line);
+  }
+  .est-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink-faint);
+    margin-bottom: 16px;
+  }
+  .est-credit svg { color: var(--blue); }
+  .est-credit span {
+    font-family: "JetBrains Mono", "SF Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.35em;
+  }
+  .est-credit:hover span { color: var(--blue); }
+  footer.site .meta {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">EARTH SENSING TECHNOLOGIES — SATELLITE POETRY DIPTYCH</div>
+  <h1>宇宙連句</h1>
+  <div class="en">Uchuu-Haiku — a diptych of change and stillness</div>
+</header>
+
+<section>
+  <h2>不易流行</h2>
+  <div class="statement">
+    <p class="fact">
+      衛星は二つの場所を、二つの時間スケールで見つめてきた。
+      Sentinel-2 は 2019 年から 2025 年まで、スマトラの油やしプランテーションの植生変化を。
+      Sentinel-1 は 2024 年から 2026 年まで、海士町・中ノ島の地表変位を。
+      <span class="en">Two satellites have been watching two places, at two timescales — Sentinel-2 tracking vegetation change over an oil-palm plantation in Sumatra (2019–2025), Sentinel-1 tracking ground displacement on Nakanoshima, Ama-cho (2024–2026).</span>
+    </p>
+    <p class="poetic">
+      一方は変わり続け、一方は動かない。
+      その両方を、同じ観測の眼が捉えている——不易流行、それは俳諧の教えであり、衛星データの実相でもある。
+      <span class="en">One changes ceaselessly; the other does not move. Both are held by the same observing eye — the poet Basho's teaching of the unchanging and the ever-changing, made literal in satellite data.</span>
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>二部作</h2>
+  <div class="parts">
+    <a class="part-card" href="emaki.html">
+      <div class="part-thumb part1"></div>
+      <div class="part-body">
+        <div class="part-eyebrow">第一部 · 流行</div>
+        <div class="part-title">宇宙連句</div>
+        <div class="part-sub">Sei Galuh 油やしの七年</div>
+        <div class="part-meta">SENTINEL-2 NDVI · 2019–2025 · 7句の絵巻</div>
+        <div class="part-arrow">読む →</div>
+      </div>
+    </a>
+    <a class="part-card" href="amacho/index.html">
+      <div class="part-thumb part2"></div>
+      <div class="part-body">
+        <div class="part-eyebrow">第二部 · 不易</div>
+        <div class="part-title">不易</div>
+        <div class="part-sub">海士町、動かざる島のこと</div>
+        <div class="part-meta">SENTINEL-1 InSAR SBAS · 2024–2026 · 4シーン</div>
+        <div class="part-arrow">読む →</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>データ出典</h2>
+  <table class="sources">
+    <tr><th>部</th><th>データ</th><th>提供元 / ライセンス</th></tr>
+    <tr>
+      <td>第一部<br>流行</td>
+      <td>Sentinel-2 L2A, NDVI (B04/B08)<br>Sei Galuh, Riau, Sumatra</td>
+      <td>Copernicus Sentinel data, via Microsoft Planetary Computer</td>
+    </tr>
+    <tr>
+      <td>第二部<br>不易</td>
+      <td>Sentinel-1 IW, InSAR SBAS 速度場<br>中ノ島, 隠岐島前カルデラ</td>
+      <td>Copernicus Sentinel data, processed with MintPy</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>ヒーロー写真: Dozen Caldera</td>
+      <td>Yuvalr / Wikimedia Commons / CC BY-SA 4.0</td>
+    </tr>
+  </table>
+</section>
+
+<div class="afterword">
+  <div class="quote">
+    衛星はこの二つを同時に見ている。<br>
+    動くものを詠む詩と、動かないものを詠む詩。<br>
+    不易と流行は、観測のうえで初めて出会う。
+    <span class="en">The satellite watches both at once — a verse for what moves, a verse for what does not. The unchanging and the ever-changing meet only in observation.</span>
+  </div>
+</div>
+
+<footer class="site">
+  <a class="est-credit" href="https://earthsensing.co.jp/" target="_blank" rel="noopener">
+    <svg width="14" height="14" viewBox="0 0 512 512" aria-label="Earth Sensing Technologies">
+      <g transform="translate(256,256)" fill="none" stroke="currentColor" stroke-linecap="round">
+        <circle r="26" fill="currentColor" stroke="none"/>
+        <circle r="56" stroke-width="7.5" stroke-dasharray="310 42" transform="rotate(-30)"/>
+        <circle r="90" stroke-width="6.5" opacity=".65" stroke-dasharray="498 67" transform="rotate(150)"/>
+        <circle r="124" stroke-width="5.5" opacity=".35" stroke-dasharray="686 93" transform="rotate(-30)"/>
+      </g>
+    </svg>
+    <span>EARTH SENSING TECHNOLOGIES</span>
+  </a>
+  <div class="meta">uchuu-haiku ／ 2026</div>
+</footer>
+
+</body>
+</html>
