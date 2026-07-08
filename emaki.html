@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <title>宇宙連句　— Sei Galuh 油やしの七年</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sentinel-2 NDVI時系列（2019-2025、Sei Galuh, Sumatra）を7句の連句絵巻にした宇宙連句 第一部「流行」。Satellite NDVI time series as a seven-verse renku scroll.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="宇宙連句 第一部 — 流行（Sei Galuh 油やしの七年）">
+<meta property="og:description" content="Sentinel-2 NDVI時系列を7句の連句絵巻に。宇宙連句 第一部。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cg transform='translate(256,256)' fill='none' stroke='%23143d5c' stroke-linecap='round'%3E%3Ccircle r='26' fill='%23143d5c' stroke='none'/%3E%3Ccircle r='56' stroke-width='16' stroke-dasharray='310 42' transform='rotate(-30)'/%3E%3Ccircle r='90' stroke-width='14' opacity='.65' stroke-dasharray='498 67' transform='rotate(150)'/%3E%3Ccircle r='124' stroke-width='12' opacity='.35' stroke-dasharray='686 93' transform='rotate(-30)'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #f5f3ec;
@@ -49,6 +55,28 @@
     letter-spacing: 0.4em;
     opacity: 0.7;
   }
+  header .crumb {
+    margin-bottom: 10px;
+  }
+  header .crumb a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    border-bottom: 1px dotted var(--line);
+    padding-bottom: 2px;
+  }
+  header .crumb a:hover { color: var(--green); }
+  footer .next {
+    display: block;
+    margin-top: 10px;
+    color: var(--green);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+  }
+  footer .next:hover { color: var(--ink); }
 
   /* 横スクロール絵巻：時間軸＝左→右（2019→2025）。各カード内部は縦書き右→左。 */
   main.scroll {
@@ -279,8 +307,9 @@
 </svg>
 
 <header>
+  <div class="crumb"><a href="index.html">← 宇宙連句</a></div>
   <h1>宇宙連句</h1>
-  <div class="sub">Sei Galuh 油やしの七年（2019 — 2025）</div>
+  <div class="sub">第一部 流行 — Sei Galuh 油やしの七年（2019 — 2025）</div>
   <div class="source">Sei Galuh, Riau, Sumatra (約 0.6°N, 101.4°E) ／ Sentinel-2 L2A (Microsoft Planetary Computer) / NDVI from B04, B08</div>
   <div class="hint">→ 横にスクロール（巻物）</div>
 </header>
@@ -389,7 +418,8 @@
 
 <footer>
   地球の観測日が季を決める。AI が衛星画像を見て詠む、歌仙ミニ。<br>
-  uchuu-haiku PoC ／ Earth Sensing Group ／ 2026
+  uchuu-haiku ／ Earth Sensing Group ／ 2026
+  <a class="next" href="amacho/index.html">次へ: 第二部 不易（海士町、動かざる島のこと）→</a>
 </footer>
 
 <script>
